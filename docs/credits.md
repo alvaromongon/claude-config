@@ -10,8 +10,8 @@ work, but their design is modeled on the structure and lessons of
 `github-shape` (see [docs/decisions/0004](decisions/0004-three-layer-baseline-decisions-shaping-implementation.md))
 draws on three more sources: `wayfinder` from [mattpocock/skills](https://github.com/mattpocock/skills)
 (open questions as blocking decision issues), `interview-me` from
-[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (one question at a time, each
-with a guess and a confidence), and shaping from [Shape Up](https://basecamp.com/shapeup) by Ryan
+[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (questions with a guess and a
+confidence; asked one at a time there, here in rounds of up to five independent ones), and shaping from [Shape Up](https://basecamp.com/shapeup) by Ryan
 Singer (appetite and no-gos before work is committed).
 
 The `adr` skill's decisions layer (same ADR) takes four ideas: the three tests for when an ADR is
