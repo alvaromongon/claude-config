@@ -26,7 +26,7 @@ alternative trackers.
    `allowed_merge_methods` including `merge` while `required_linear_history` is on). When comparing
    the repo's files with the templates, compare content and ignore Markdown formatting (a repo
    formatter rewrites blank lines and emphasis). For an audit, report present / missing / deviating
-   items and agree the plan before changing anything; an audit with no findings ends with the
+   items (an `html-presenter` page) and agree the plan before changing anything; an audit with no findings ends with the
    reminder summary of step 7, in one paragraph.
 2. **Labels**: create any missing label from `references/labels.md` with
    `gh label create <name> --color <hex> --description "<description>"`. Never delete or repurpose
@@ -46,7 +46,7 @@ alternative trackers.
    (sends a reporter's reply on a `needs-info` issue back to `needs-triage`).
 6. **Existing backlog** (repo with open issues): list open issues carrying none of the state
    labels (`gh issue list --state open --json number,title,author,labels`) and propose, in one
-   table for approval, `needs-triage` for external reports and `github-shape` (not yet bounded) or
+   table for approval (on the audit's page), `needs-triage` for external reports and `github-shape` (not yet bounded) or
    `github-refine`/a brief for the owner's own issues. Nothing is relabeled in bulk without that approval; closed issues are left
    alone.
 7. **Reminder mode**: if everything already exists and nothing needs changing, just summarize

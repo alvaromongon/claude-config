@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- html-presenter template. Fill every comment marker, delete sections that don't apply,
+     keep the order. Self-contained: no external CSS, JS, fonts or images. -->
+<html lang="<!-- owner's language, e.g. es -->">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- two to four words --></title>
+<style>
+:root{
+  --bg:#f7f7f5;--surface:#ffffff;--surface-2:#f0efeb;--text:#1d1d1b;--muted:#5f5e58;--border:#dddcd6;
+  --accent:#2f5bd3;--accent-soft:#e6ecfb;--rec:#1f7a4a;--rec-soft:#e3f3ea;
+  --high:#b42318;--high-soft:#fdecea;--med:#a15c07;--med-soft:#fdf2e1;--low:#46617a;--low-soft:#e9eff5;
+  --code-bg:#f3f2ee;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151513;--surface:#1e1e1b;--surface-2:#262622;--text:#ecebe6;--muted:#a3a29a;--border:#36352f;
+    --accent:#86a5ff;--accent-soft:#232c45;--rec:#5fcf93;--rec-soft:#1b3326;
+    --high:#ff8a7a;--high-soft:#3a1f1c;--med:#f0b35a;--med-soft:#3a2c15;--low:#9ab8d4;--low-soft:#1f2a35;
+    --code-bg:#23231f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151513;--surface:#1e1e1b;--surface-2:#262622;--text:#ecebe6;--muted:#a3a29a;--border:#36352f;
+  --accent:#86a5ff;--accent-soft:#232c45;--rec:#5fcf93;--rec-soft:#1b3326;
+  --high:#ff8a7a;--high-soft:#3a1f1c;--med:#f0b35a;--med-soft:#3a2c15;--low:#9ab8d4;--low-soft:#1f2a35;
+  --code-bg:#23231f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);padding-bottom:120px}
+main{max-width:1040px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.2rem;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--border)}
+h3{font-size:1rem;margin:20px 0 8px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:12.5px;background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto}
+.meta{color:var(--muted);font-size:.9rem}
+.hint{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:16px 0}
+.conclusion{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--rec);border-radius:10px;padding:14px 16px;margin:16px 0}
+.id{display:inline-block;font-family:var(--mono);font-weight:700;font-size:.8rem;background:var(--text);color:var(--bg);border-radius:5px;padding:1px 7px;margin-right:6px}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag.high{background:var(--high-soft);color:var(--high)}.tag.med{background:var(--med-soft);color:var(--med)}
+.tag.low{background:var(--low-soft);color:var(--low)}.tag.rec{background:var(--rec-soft);color:var(--rec)}
+.tag.est{background:var(--surface-2);color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--border)}
+th{background:var(--surface-2)}tr:last-child td{border-bottom:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.card.recommended{border:2px solid var(--rec)}
+.card h3{margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.88rem}
+.card dt{color:var(--muted)}.card dd{margin:0}
+.pros li::marker{content:"+ ";color:var(--rec)}.cons li::marker{content:"− ";color:var(--high)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:8px 0}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600}details>div{padding:0 14px 12px}
+.q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0}
+.q .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.q label{display:flex;gap:6px;align-items:flex-start;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.88rem;cursor:pointer;background:var(--bg)}
+.q label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.reply{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border)}
+.reply-inner{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.reply output{flex:1;min-width:200px;font-family:var(--mono);background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.reply button,.theme{font:inherit;border-radius:8px;cursor:pointer}
+.reply button{font-weight:600;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 14px}
+.theme{float:right;font-size:.8rem;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:4px 10px}
+@media (max-width:600px){body{font-size:14px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+<button class="theme" type="button" id="theme">◐</button>
+<h1><!-- title --></h1>
+<p class="meta"><!-- date · repo · status, e.g. "waiting for your approval" --></p>
+
+<div class="hint"><!-- how to answer: IDs, and that "yes" accepts every recommendation --></div>
+
+<section class="conclusion"><p><strong><!-- Conclusion in one sentence --></strong></p>
+<p><!-- Why it matters: customer, money, risk or date; figures labelled measured/estimated --></p></section>
+
+<section><h2><!-- Context --></h2><!-- tables (.table-wrap > table), findings with .tag high|med|low --></section>
+
+<section><h2><!-- Options --></h2>
+<div class="cards">
+<article class="card recommended"><h3><span class="id">A</span><!-- name --> <span class="tag rec"><!-- recommended --></span></h3>
+<p><!-- one line --></p>
+<dl><dt><!-- scope --></dt><dd></dd><dt><!-- risk --></dt><dd></dd><dt><!-- cost --></dt><dd></dd></dl>
+<ul class="pros"><li></li></ul><ul class="cons"><li></li></ul></article>
+<article class="card"><h3><span class="id">B</span><!-- name --></h3><!-- same fields --></article>
+</div>
+<p><strong><!-- Decision and what we give up; what would change our mind --></strong></p>
+</section>
+
+<section><h2><!-- Open questions --></h2><div id="questions"></div></section>
+
+<section><h2><!-- Acceptance criteria --></h2><ul><li><span class="id">AC1</span></li></ul></section>
+
+<section><h2><!-- Next steps --></h2><ol><li></li></ol></section>
+</main>
+
+<div class="reply"><div class="reply-inner">
+<output id="reply"></output><button type="button" id="copy"><!-- Copy --></button>
+</div></div>
+
+<!-- Questions: id, text, choices [value, label, recommended?]. Recommended first. An owner-first
+     question has no recommended choice. The reply lists only what differs from the recommendations. -->
+<script type="application/json" id="question-data">
+{"yes":"yes","except":"yes, except","questions":[
+  {"id":"Q1","text":"","choices":[["a","",true],["b",""]]}
+]}
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+  var data=JSON.parse(document.getElementById('question-data').textContent);
+  var host=document.getElementById('questions'),state={};
+  data.questions.forEach(function(q){
+    var box=document.createElement('div');box.className='q';
+    var id=document.createElement('span');id.className='id';id.textContent=q.id;
+    box.appendChild(id);box.appendChild(document.createTextNode(q.text));
+    var ch=document.createElement('div');ch.className='choices';
+    state[q.id]={v:null,rec:false};
+    q.choices.forEach(function(c){
+      var l=document.createElement('label'),i=document.createElement('input');
+      i.type='radio';i.name=q.id;i.value=c[0];
+      if(c[2]){i.checked=true;state[q.id]={v:c[0],rec:true};}
+      i.addEventListener('change',function(){state[q.id]={v:c[0],rec:!!c[2]};render();});
+      var t=document.createElement('span');t.textContent=c[0]+' · '+c[1];
+      l.appendChild(i);l.appendChild(t);ch.appendChild(l);
+    });
+    box.appendChild(ch);host.appendChild(box);
+  });
+  function render(){
+    var diff=[];
+    Object.keys(state).forEach(function(k){var s=state[k];if(s.v&&!s.rec)diff.push(k+': '+s.v);});
+    document.getElementById('reply').textContent=diff.length?data.except+' '+diff.join(', '):data.yes;
+  }
+  render();
+  document.getElementById('copy').addEventListener('click',function(){
+    if(navigator.clipboard)navigator.clipboard.writeText(document.getElementById('reply').textContent);
+  });
+})();
+</script>
+</body>
+</html>

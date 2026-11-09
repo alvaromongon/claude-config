@@ -63,8 +63,8 @@ current shape; the issue tracks the work, the ADR holds the reasoning.
 ## Process
 1. **Analyse** with the user before writing. Start from the user's position (leaning, hypothesis or
    open questions) — ask for it if not given — then add the data and options missing, and challenge
-   the weak pieces of the method. Options, drivers, pros/cons, recommendation. The decision is the
-   user's.
+   the weak pieces of the method. Options, drivers, pros/cons, recommendation, presented as an
+   `html-presenter` page; the ADR file itself stays Markdown. The decision is the user's.
    - **Design it twice**: at least two **structurally different** options — whole alternatives,
      not variants or point fixes inside one shape — plus do-nothing and buy when they apply.
 2. **Doubt** (when the decision is hard to reverse, or confidence is low): before proposing, hand a

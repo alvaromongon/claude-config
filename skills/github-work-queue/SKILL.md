@@ -35,7 +35,8 @@ contract, and only a Sonnet subagent stays on Sonnet for the whole run
 `model: "sonnet"`, `subagent_type: "general-purpose"` and `run_in_background: false`, and wait for
 it. Its prompt: you are the work-queue orchestrator for this repo; follow
 `~/.claude/skills/github-work-queue/references/queue-policy.md` to the end of the queue and return
-the end-of-run report. Pass on any scope the user gave. When it returns, show its report and stop.
+the end-of-run report. Pass on any scope the user gave. When it returns, show its report (an
+`html-presenter` page when it has items for the owner) and stop.
 
 ## Procedure
 

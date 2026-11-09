@@ -31,7 +31,8 @@ who wrote them — skip to `github-shape` (not yet bounded) or `github-refine`.
    draft the brief per `references/brief-format.md`.
 4. **Propose, don't apply**: show the user the proposed outcome (state change + brief or closing
    reason), asked so that "yes" approves it, and wait for approval — this skill surfaces a
-   recommendation, it does not silently relabel or close issues. Every example or claim in a comment
+   recommendation, it does not silently relabel or close issues. With more than one issue, put
+   all proposals on one `html-presenter` page, one card per issue (`#n` as its ID). Every example or claim in a comment
    meant for the reporter must be one you ran, not one you reasoned out.
 5. **Apply** once approved: post the brief or comment first, then update labels
    (`gh issue edit <n> --add-label ... --remove-label ...`), close if `wontfix`. The order matters

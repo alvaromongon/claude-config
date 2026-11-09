@@ -109,6 +109,7 @@ command.
 | [`github-implement`](skills/github-implement/SKILL.md) | Implement one `ready-for-agent` issue with TDD, up to an open PR. | Automatically | `sonnet` |
 | [`github-work-queue`](skills/github-work-queue/SKILL.md) | Work through the `ready-for-agent` backlog unattended, merging where allowed. | **Manual only** | `sonnet`, whatever the session model; reviewers `opus` |
 | [`session-metrics`](skills/session-metrics/SKILL.md) | Measure a repo's sessions: cost per merged PR, review rounds, owner messages, time. | Automatically | `sonnet` |
+| [`html-presenter`](skills/html-presenter/SKILL.md) | Present decisions, questions and reports as one self-contained HTML page answered by IDs. | Automatically | session |
 | [`check-upstream-skills`](skills/check-upstream-skills/SKILL.md) | Review upstream skill repos for improvements; check the model assignment. | **Manual only** | session |
 
 The built-in `code-review` and `security-review` skills are the review gate of the work queue.

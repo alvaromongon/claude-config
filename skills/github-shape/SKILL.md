@@ -31,14 +31,20 @@ line — refine requires one either way. Shaping a one-PR change is overhead.
    direction recorded in an ADR or an issue counts as a guess to confirm, not as given. Read the
    repo's README, `docs/decisions/` and open `spec`/`decision` issues touching the area, so you
    never ask what you can read.
-2. **Interview**: one question at a time, each with your guess and the reasoning behind it
-   (`Q: … / GUESS: …`), worded so that "yes" accepts your guess. Before the first question, state
-   your one-sentence read of the goal and a confidence (0–100%) with what is missing; stop asking
-   once you can predict the answers. Cover the pieces of the spec format; don't ask for what you
-   can look up.
+2. **Interview**, in rounds: each round asks every open question that is clear now and depends
+   on no other open question's answer, up to five (if more qualify, the five whose answers unblock
+   the most), each with your guess and the reasoning behind it (`Q: … / GUESS: …`), worded so
+   that "yes" accepts your guess. A question depends on another when its wording or your guess
+   would change with that answer. After each round, re-list the open questions and repeat; a
+   round of one question is fine. A round of two or more is an `html-presenter` page with `Q1`…
+   and your guesses preselected; one question stays in chat. Before the first round, state your
+   one-sentence read of the goal and a confidence (0–100%) with what is missing; stop asking once
+   you can predict the answers. Cover the pieces of the spec format; don't ask for what you can
+   look up.
    - **Owner first on two pieces**: for the **success metric** (metric, target, how it's measured)
      and for **what we give up**, ask for the owner's own version *before* showing yours — then
-     add your guess as a challenge or a complement. These are the pieces where reacting to a
+     add your guess as a challenge or a complement (in a round, they carry no guess and none is
+     preselected; the guess comes in the next round). These are the pieces where reacting to a
      guess replaces the owner's judgment; everywhere else a guess to react to is fine.
    - **Pivots**: if an answer changes the goal, re-state your read and confidence, and keep the
      previous direction as an option in the draft.
@@ -53,8 +59,8 @@ line — refine requires one either way. Shaping a one-PR change is overhead.
 4. **Open decisions**: a question that can't be answered in this session (needs research, a
    prototype, someone else's input) becomes a **decision issue** (format in
    `references/spec-format.md`) that blocks the spec. Don't open one for what can be settled now.
-5. **Draft and approve**: show the full spec draft and the list of decision issues. Publish
-   nothing until the owner approves.
+5. **Draft and approve**: show the full spec draft and the list of decision issues as one
+   `html-presenter` page. Publish nothing until the owner approves.
 6. **Publish**, in this order (the spec and its decisions link each other): create the spec
    (`gh issue create --label spec`) with a placeholder in *Decisions*; create each decision issue
    (`--label decision`) linking the spec; edit the spec's *Decisions* with the decision links; then

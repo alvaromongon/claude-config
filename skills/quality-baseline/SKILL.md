@@ -12,7 +12,7 @@ load test to the kind of project (HTTP service, batch job/CLI, library).
 
 ## Procedure
 1. **Detect** language(s), framework, package manager and what already exists. For an audit, report
-   a checklist of present / missing / deviating items and agree the plan before changing anything;
+   a checklist of present / missing / deviating items (an `html-presenter` page) and agree the plan before changing anything;
    follow `references/common.md` › *Adopting the baseline in an existing repository*.
 2. **Discuss** the design and choices with the user before implementing (alternatives + recommendation).
 3. **Scaffold** using the language reference:

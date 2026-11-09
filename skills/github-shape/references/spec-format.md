@@ -2,7 +2,8 @@
 
 The global `CLAUDE.md` › *Decisions* method, applied to shaping. Write in the repo's documentation
 language; keep it short enough to re-read in one pass. Link domain terms to the repo's glossary
-(`docs/glossary.md`) instead of defining them inline.
+(`docs/glossary.md`) instead of defining them inline. Keep the headings below as Markdown; HTML
+only inside a section, per `../../html-presenter/references/github-html.md`.
 
 ## Spec issue (label `spec`)
 

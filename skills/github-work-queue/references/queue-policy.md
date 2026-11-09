@@ -43,6 +43,7 @@ Pass `run_in_background: false` on every `Agent` call and wait for it, so your t
 while a subagent runs: a background subagent ends your turn, you return, and the main session takes
 over the queue on its own model. Put the two reviewers in one message, so they still run in
 parallel. You can't ask the owner anything: what needs them goes in the end-of-run report.
+Your report, PR comments and every subagent prompt stay Markdown — never `html-presenter`.
 
 ## Subagent models
 
