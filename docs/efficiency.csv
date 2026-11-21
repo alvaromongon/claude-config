@@ -1,2 +1,3 @@
-change,issue,repo,since,until,merged_prs,cost_per_pr_usd_est,human_msgs_per_pr,first_review_clean_pct,review_rounds_mean,active_min_per_pr,tokens_per_pr,usage_limit_hits,main_context,subagent_context
-Baseline,,alvaromongon/finance-agent,2026-10-16,2026-10-26,36,7.58,3.36,38,1.86,30,18480735,5,72660,54713
+change,issue,repo,since,until,merged_prs,cost_per_pr_usd_est,human_msgs_per_pr,first_review_clean_pct,review_rounds_mean,active_min_per_pr,tokens_per_pr,usage_limit_hits,main_context,subagent_context,note
+Baseline,,alvaromongon/finance-agent,2026-10-16,2026-10-26,36,7.58,3.36,38,1.86,30,18480735,5,72660,54713,
+Orchestrator on Sonnet,11,alvaromongon/finance-agent,2026-11-02,2026-11-21,12,12.53,3.42,10,2.30,27,26970232,0,77358,59667,"Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR."

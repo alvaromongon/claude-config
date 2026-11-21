@@ -9,9 +9,10 @@ One row per window; a window measures one configuration change. Data:
 [`efficiency.csv`](efficiency.csv).
 
 <!-- efficiency:history:start -->
-| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 36 | 7.58 | 3.36 | 38% | 1.86 | 30 | 18,480,735 | 5 | 72660 / 54713 |
+| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 36 | 7.58 | 3.36 | 38% | 1.86 | 30 | 18,480,735 | 5 | 72660 / 54713 |  |
+| [Orchestrator on Sonnet](https://github.com/alvaromongon/claude-config/issues/11) | alvaromongon/finance-agent | 2026-11-02 → 2026-11-21 | 12 | 12.53 | 3.42 | 10% | 2.30 | 27 | 26,970,232 | 0 | 77358 / 59667 | Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR. |
 <!-- efficiency:history:end -->
 
 ## Method
@@ -36,14 +37,16 @@ One row per window; a window measures one configuration change. Data:
   with `gh` over the same window before keeping a change.
 - **Keep a change** when cost per merged PR falls and owner messages per PR, review rounds and
   escaped defects don't rise. Field windows are noisy (ticket mix changes): an effect under ~10% is
-  not conclusive, and a close call goes to a fixed lab benchmark instead.
+  not conclusive. Every window is published as it came out, with a note when something other than
+  the change moved the figures; none is held back waiting for a cleaner one.
 
 ### Recording a window
 
 ```bash
 python3 skills/session-metrics/scripts/session_metrics.py ~/.claude/projects/<project> \
   --since YYYY-MM-DD --until YYYY-MM-DD \
-  --record docs/efficiency.csv --repo <owner>/<name> --change "<change>" --issue <n>
+  --record docs/efficiency.csv --repo <owner>/<name> --change "<change>" --issue <n> \
+  [--note "<what else moved the figures>"]
 python3 skills/session-metrics/scripts/efficiency.py   # re-render README and this page
 ```
 

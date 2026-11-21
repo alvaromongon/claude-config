@@ -48,11 +48,15 @@ Only for **public** repos: the row is published. Append it and re-render the pag
 ```bash
 python3 ~/.claude/skills/session-metrics/scripts/session_metrics.py ~/.claude/projects/<project> \
   --since YYYY-MM-DD --until YYYY-MM-DD --record ~/.claude/docs/efficiency.csv \
-  --repo <owner>/<name> --change "<the change this window measures>" --issue <n>
+  --repo <owner>/<name> --change "<the change this window measures>" --issue <n> \
+  [--note "<what a reader needs to interpret the window>"]
 python3 ~/.claude/skills/session-metrics/scripts/efficiency.py
 ```
 
 `--issue` is the claude-config issue that tracks the change; the pages link the change to it.
+`--note` is shown under the latest window and in the history: use it when something other than the
+change moved the figures (a harder ticket mix, a cost the change can't be isolated from). Record the
+window anyway, with its note; don't wait for a cleaner one.
 `--record` refuses a window with no merged PRs. The Docs check fails if the README or
 `docs/efficiency.md` no longer matches the CSV.
 

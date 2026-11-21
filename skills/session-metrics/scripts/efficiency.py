@@ -19,11 +19,11 @@ PAGES = {Path("README.md"): "snapshot", Path("docs/efficiency.md"): "history"}
 ISSUES_URL = "https://github.com/alvaromongon/claude-config/issues"
 FIELDS = ["change", "issue", "repo", "since", "until", "merged_prs", "cost_per_pr_usd_est", "human_msgs_per_pr",
           "first_review_clean_pct", "review_rounds_mean", "active_min_per_pr", "tokens_per_pr",
-          "usage_limit_hits", "main_context", "subagent_context"]
+          "usage_limit_hits", "main_context", "subagent_context", "note"]
 
 
 def row_from(metrics: dict, repo: str, change: str, since: str | None, until: str | None,
-             issue: str | None = None) -> dict:
+             issue: str | None = None, note: str | None = None) -> dict:
     merged = len(metrics["outcomes"]["merged_prs"])
     if not merged:
         raise ValueError("no merged PRs in the window: nothing to compare per PR")
@@ -42,6 +42,7 @@ def row_from(metrics: dict, repo: str, change: str, since: str | None, until: st
         "usage_limit_hits": str(metrics["time"]["usage_limit_hits"]),
         "main_context": str(metrics["context"]["main_first_call_median"] or ""),
         "subagent_context": str(metrics["context"]["subagent_first_call_median"] or ""),
+        "note": note or "",
     }
 
 
@@ -96,6 +97,7 @@ def render_snapshot(rows: list[dict]) -> str:
         f"Latest window: **{_change(latest)}** on `{latest['repo']}`, {latest['since']} → {latest['until']}, "
         f"{latest['merged_prs']} merged PRs ({since_baseline}).",
         "",
+        *([f"**Note**: {latest['note']}", ""] if latest.get("note") else []),
         "| Metric | Latest | vs baseline |",
         "|---|---|---|",
         *(f"| {name} | {value} | {_delta(latest[field], baseline[field])} |" for name, value, field in metric_rows),
@@ -109,13 +111,14 @@ def render_snapshot(rows: list[dict]) -> str:
 
 def render_history(rows: list[dict]) -> str:
     lines = ["| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | "
-             "Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent | Note |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {_change(r)} | {r['repo']} | {r['since']} → {r['until']} | {r['merged_prs']} | "
                      f"{r['cost_per_pr_usd_est']} | {r['human_msgs_per_pr']} | {r['first_review_clean_pct']}% | "
                      f"{r['review_rounds_mean']} | {r['active_min_per_pr']} | {int(r['tokens_per_pr']):,} | "
-                     f"{r['usage_limit_hits']} | {r['main_context']} / {r['subagent_context']} |")
+                     f"{r['usage_limit_hits']} | {r['main_context']} / {r['subagent_context']} | "
+                     f"{r.get('note') or ''} |")
     return "\n".join(lines) + "\n"
 
 

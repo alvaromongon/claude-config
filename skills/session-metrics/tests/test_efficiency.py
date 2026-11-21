@@ -46,6 +46,11 @@ class RowTests(unittest.TestCase):
 
         self.assertEqual(r["issue"], "12")
 
+    def test_keeps_a_note_that_explains_the_window(self):
+        r = ef.row_from(METRICS, repo="o/r", change="x", since=None, until=None, note="Harder tickets.")
+
+        self.assertEqual(r["note"], "Harder tickets.")
+
     def test_refuses_a_window_with_no_merged_prs(self):
         empty = {**METRICS, "outcomes": {**METRICS["outcomes"], "merged_prs": []}}
 
@@ -90,6 +95,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("xychart-beta", snapshot)
         self.assertIn('x-axis ["Baseline", "Sonnet orchestrator"]', snapshot)
         self.assertIn("bar [12.17, 10.00]", snapshot)
+
+    def test_shows_the_latest_windows_note_under_its_figures_and_every_note_in_the_history(self):
+        rows = [row("Baseline", "12.17", "4.00"), row("Sonnet orchestrator", "10.00", "3.00", note="Harder tickets.")]
+
+        self.assertIn("**Note**: Harder tickets.", ef.render_snapshot(rows))
+        self.assertIn("| Harder tickets. |", ef.render_history(rows))
+        self.assertNotIn("**Note**", ef.render_snapshot(rows[:1]))
 
     def test_history_lists_every_window(self):
         history = ef.render_history(self.rows)

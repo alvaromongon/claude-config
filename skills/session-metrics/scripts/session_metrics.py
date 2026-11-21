@@ -7,7 +7,7 @@ and model), review rounds per PR, human messages, active and paused time, usage-
 fixed context every call pays before doing any work.
 
 Usage: session_metrics.py PROJECT_DIR [PROJECT_DIR...] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
-       [--repo OWNER/NAME] [--record docs/efficiency.csv --change LABEL [--issue N]]
+       [--repo OWNER/NAME] [--record docs/efficiency.csv --change LABEL [--issue N] [--note TEXT]]
 
 With --repo, merged PRs come from GitHub (gh); without it, from the merges agents ran in the transcripts.
 """
@@ -302,6 +302,7 @@ def main(argv: list[str]) -> int:
                                        "(owner merges included); required with --record")
     parser.add_argument("--change", help="with --record: the configuration change this window measures")
     parser.add_argument("--issue", help="with --record: number of the claude-config issue that tracks the change")
+    parser.add_argument("--note", help="with --record: what a reader needs to interpret the window, shown with it")
     args = parser.parse_args(argv)
     missing = [str(project) for project in args.projects if not project.is_dir()]
     if missing:
@@ -314,7 +315,7 @@ def main(argv: list[str]) -> int:
     if args.record:
         efficiency.append_row(args.record, efficiency.row_from(metrics, repo=args.repo, change=args.change,
                                                                since=args.since, until=args.until,
-                                                               issue=args.issue))
+                                                               issue=args.issue, note=args.note))
     return 0
 
 

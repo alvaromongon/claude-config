@@ -30,14 +30,16 @@ Measured on real work in public repos from Claude Code's session transcripts; on
 published. History, method and how a window is recorded: [docs/efficiency.md](docs/efficiency.md).
 
 <!-- efficiency:snapshot:start -->
-Latest window: **Baseline** on `alvaromongon/finance-agent`, 2026-10-16 → 2026-10-26, 36 merged PRs (baseline, no change measured yet).
+Latest window: **[Orchestrator on Sonnet](https://github.com/alvaromongon/claude-config/issues/11)** on `alvaromongon/finance-agent`, 2026-11-02 → 2026-11-21, 12 merged PRs (since the baseline).
+
+**Note**: Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR.
 
 | Metric | Latest | vs baseline |
 |---|---|---|
-| Cost per merged PR (estimated, list prices) | $7.58 | = |
-| Owner messages per merged PR | 3.36 | = |
-| PRs clean at first review | 38% | = |
-| Active agent minutes per merged PR | 30 | = |
+| Cost per merged PR (estimated, list prices) | $12.53 | +65% |
+| Owner messages per merged PR | 3.42 | +2% |
+| PRs clean at first review | 10% | −74% |
+| Active agent minutes per merged PR | 27 | −10% |
 
 ```mermaid
 ---
@@ -47,9 +49,9 @@ config:
 ---
 xychart-beta
     title "Cost per merged PR (USD, estimated)"
-    x-axis ["Baseline"]
-    y-axis 0 --> 9
-    bar [7.58]
+    x-axis ["Baseline", "Orchestrator on Sonnet"]
+    y-axis 0 --> 16
+    bar [7.58, 12.53]
 ```
 
 ```mermaid
@@ -60,9 +62,9 @@ config:
 ---
 xychart-beta
     title "Owner messages per merged PR"
-    x-axis ["Baseline"]
+    x-axis ["Baseline", "Orchestrator on Sonnet"]
     y-axis 0 --> 4
-    bar [3.36]
+    bar [3.36, 3.42]
 ```
 <!-- efficiency:snapshot:end -->
 
