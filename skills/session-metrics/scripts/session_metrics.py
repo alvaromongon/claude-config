@@ -7,12 +7,15 @@ and model), review rounds per PR, human messages, active and paused time, usage-
 fixed context every call pays before doing any work.
 
 Usage: session_metrics.py PROJECT_DIR [PROJECT_DIR...] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
-       [--record docs/efficiency.csv --repo OWNER/NAME --change LABEL [--issue N]]
+       [--repo OWNER/NAME] [--record docs/efficiency.csv --change LABEL [--issue N]]
+
+With --repo, merged PRs come from GitHub (gh); without it, from the merges agents ran in the transcripts.
 """
 import argparse
 import json
 import re
 import statistics
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
@@ -152,8 +155,22 @@ def load_subagents(folder: Path, since: str | None = None,
     return agents
 
 
+def merged_on_github(repo: str, since: str | None, until: str | None, run=subprocess.run) -> list[int]:
+    """PRs merged in the repo inside the window, owner merges included, which transcripts can't see."""
+    if since and until:
+        window = f"merged:{since}..{until}"
+    elif since or until:
+        window = f"merged:>={since}" if since else f"merged:<={until}"
+    else:
+        window = "is:merged"
+    result = run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", window, "--limit", "1000",
+                  "--json", "number"], capture_output=True, text=True, check=True)
+    return sorted(pr["number"] for pr in json.loads(result.stdout))
+
+
 def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None = None,
-            until: str | None = None) -> dict:
+            until: str | None = None, merged_prs: list[int] | None = None) -> dict:
+    """With merged_prs (from GitHub), those replace the merges seen in the transcripts."""
     by_role: dict[str, Counter] = defaultdict(Counter)
     tokens: Counter = Counter()
     merged, rounds, fixed = set(), Counter(), set()
@@ -207,7 +224,8 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
         "tokens": dict(tokens),
         "cost": {"total": round(total, 6), "by_role": roles},
         "outcomes": {
-            "merged_prs": sorted(merged),
+            "merged_prs": sorted(merged if merged_prs is None else merged_prs),
+            "merged_source": "transcripts" if merged_prs is None else "github",
             "review_rounds": dict(sorted(rounds.items())),
             "clean_first_review": sorted(pr for pr, n in rounds.items() if n == 1 and pr not in fixed),
         },
@@ -236,7 +254,8 @@ def render_markdown(m: dict) -> str:
         "## Cost (estimated: list prices per model, cache writes x1.25/x2, reads x0.05 on Opus/Sonnet 5.5)",
         "",
         f"- Total: ${m['cost']['total']:,.2f}",
-        f"- Cost per merged PR: ${per_pr(m['cost']['total'])} ({merged} merged)",
+        f"- Cost per merged PR: ${per_pr(m['cost']['total'])} ({merged} merged, from "
+        f"{'GitHub' if m['outcomes'].get('merged_source') == 'github' else 'transcripts'})",
         f"- Tokens per merged PR (measured): {total_tokens // merged:,}" if merged else "- Tokens per merged PR: n/a",
         "",
         "| Role | Model | $ | % |",
@@ -278,7 +297,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--json", action="store_true", help="print the raw metrics as JSON")
     parser.add_argument("--record", type=Path, metavar="CSV",
                         help="append the window to this efficiency log (e.g. docs/efficiency.csv)")
-    parser.add_argument("--repo", help="with --record: the public repo measured, as owner/name")
+    parser.add_argument("--repo", help="the repo measured, as owner/name: merged PRs are read from GitHub with gh "
+                                       "(owner merges included); required with --record")
     parser.add_argument("--change", help="with --record: the configuration change this window measures")
     parser.add_argument("--issue", help="with --record: number of the claude-config issue that tracks the change")
     args = parser.parse_args(argv)
@@ -287,7 +307,8 @@ def main(argv: list[str]) -> int:
         parser.error(f"no such project folder: {', '.join(missing)}")
     if args.record and not (args.repo and args.change):
         parser.error("--record needs --repo and --change")
-    metrics = measure(args.projects, since=args.since, until=args.until)
+    merged = merged_on_github(args.repo, args.since, args.until) if args.repo else None
+    metrics = measure(args.projects, since=args.since, until=args.until, merged_prs=merged)
     print(json.dumps(metrics, indent=2) if args.json else render_markdown(metrics), end="")
     if args.record:
         efficiency.append_row(args.record, efficiency.row_from(metrics, repo=args.repo, change=args.change,

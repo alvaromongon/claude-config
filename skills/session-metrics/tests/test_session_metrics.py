@@ -1,8 +1,10 @@
 import contextlib
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -124,6 +126,41 @@ class OutcomeTests(TempProject):
 
         self.assertEqual(outcomes["review_rounds"], {46: 2, 50: 1})
         self.assertEqual(outcomes["clean_first_review"], [50])
+
+
+class GitHubMergedTests(TempProject):
+    def test_asks_github_for_the_prs_merged_inside_the_window(self):
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            return subprocess.CompletedProcess(command, 0, stdout='[{"number": 9}, {"number": 4}]', stderr="")
+
+        merged = sm.merged_on_github("o/r", "2026-11-02", "2026-11-21", run=fake_run)
+
+        self.assertEqual(merged, [4, 9])
+        self.assertEqual(calls[0][:4], ["gh", "pr", "list", "-R"])
+        self.assertIn("merged:2026-11-02..2026-11-21", calls[0])
+
+    def test_open_ended_window_searches_from_its_first_day(self):
+        calls = []
+        sm.merged_on_github("o/r", "2026-11-02", None, run=lambda c, **k: calls.append(c)
+                            or subprocess.CompletedProcess(c, 0, stdout="[]", stderr=""))
+
+        self.assertIn("merged:>=2026-11-02", calls[0])
+
+    def test_merged_prs_from_github_replace_the_ones_seen_in_transcripts(self):
+        call = tool_use("Bash", command="gh pr merge 7 --squash")
+        write_session(self.project, "s1", [
+            assistant("2026-10-20T10:00:00Z", output_tokens=1_000_000, content=[call]),
+            tool_result("2026-10-20T10:00:01Z", call["id"], "MERGED abc"),
+        ])
+
+        m = self.measure(merged_prs=[7, 8, 9])
+
+        self.assertEqual(m["outcomes"]["merged_prs"], [7, 8, 9])
+        self.assertEqual(m["outcomes"]["merged_source"], "github")
+        self.assertIn("3 merged, from GitHub", sm.render_markdown(m))
 
 
 class HumanAndTimeTests(TempProject):
@@ -249,11 +286,15 @@ class RecordTests(TempProject):
         ])
         log = Path(self._tmp.name) / "efficiency.csv"
 
-        with contextlib.redirect_stdout(io.StringIO()):
+        asked = []
+        github = lambda repo, since, until: asked.append((repo, since, until)) or [7, 8]  # noqa: E731
+
+        with contextlib.redirect_stdout(io.StringIO()), unittest.mock.patch.object(sm, "merged_on_github", github):
             sm.main([str(self.project), "--since", "2026-10-16", "--until", "2026-10-26", "--record", str(log),
                      "--repo", "o/r", "--change", "Sonnet orchestrator", "--issue", "12"])
 
-        self.assertIn("Sonnet orchestrator,12,o/r,2026-10-16,2026-10-26,1,", log.read_text())
+        self.assertEqual(asked, [("o/r", "2026-10-16", "2026-10-26")])
+        self.assertIn("Sonnet orchestrator,12,o/r,2026-10-16,2026-10-26,2,", log.read_text())
 
 
 if __name__ == "__main__":
