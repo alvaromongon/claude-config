@@ -30,14 +30,14 @@ Measured on real work in public repos from Claude Code's session transcripts; on
 published. History, method and how a window is recorded: [docs/efficiency.md](docs/efficiency.md).
 
 <!-- efficiency:snapshot:start -->
-Latest window: **Baseline** on `alvaromongon/finance-agent`, 2026-10-16 → 2026-10-26, 40 merged PRs (baseline, no change measured yet).
+Latest window: **Baseline** on `alvaromongon/finance-agent`, 2026-10-16 → 2026-10-26, 36 merged PRs (baseline, no change measured yet).
 
 | Metric | Latest | vs baseline |
 |---|---|---|
-| Cost per merged PR (estimated, list prices) | $6.82 | = |
-| Owner messages per merged PR | 3.02 | = |
+| Cost per merged PR (estimated, list prices) | $7.58 | = |
+| Owner messages per merged PR | 3.36 | = |
 | PRs clean at first review | 38% | = |
-| Active agent minutes per merged PR | 27 | = |
+| Active agent minutes per merged PR | 30 | = |
 
 ```mermaid
 ---
@@ -49,7 +49,7 @@ xychart-beta
     title "Cost per merged PR (USD, estimated)"
     x-axis ["Baseline"]
     y-axis 0 --> 9
-    bar [6.82]
+    bar [7.58]
 ```
 
 ```mermaid
@@ -62,7 +62,7 @@ xychart-beta
     title "Owner messages per merged PR"
     x-axis ["Baseline"]
     y-axis 0 --> 4
-    bar [3.02]
+    bar [3.36]
 ```
 <!-- efficiency:snapshot:end -->
 

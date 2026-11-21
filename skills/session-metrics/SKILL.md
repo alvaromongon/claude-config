@@ -36,7 +36,8 @@ zsh, an unquoted variable holding several paths is passed as one; a missing fold
   PR with one round and no fix subagent. Defects that escape review (bugs filed later, reverts) are
   not in the transcripts: check them with `gh` over the same window.
 - **Merged PRs** come from GitHub when `--repo` is given (`gh pr list --state merged` over the
-  window), so owner merges count; without it, only the merges agents ran in the transcripts.
+  window), so owner merges count and PRs opened by bots (Dependabot) don't; without it, only the
+  merges agents ran in the transcripts.
 - **Active time** adds gaps of up to 15 minutes between events; longer gaps are paused (waiting for
   the user, usage limits).
 

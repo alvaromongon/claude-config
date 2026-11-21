@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -141,6 +142,15 @@ class GitHubMergedTests(TempProject):
         self.assertEqual(merged, [4, 9])
         self.assertEqual(calls[0][:4], ["gh", "pr", "list", "-R"])
         self.assertIn("merged:2026-11-02..2026-11-21", calls[0])
+
+    def test_leaves_out_prs_opened_by_bots(self):
+        stdout = json.dumps([{"number": 9, "author": {"login": "me", "is_bot": False}},
+                             {"number": 4, "author": {"login": "app/dependabot", "is_bot": True}}])
+
+        merged = sm.merged_on_github("o/r", "2026-11-02", "2026-11-21",
+                                     run=lambda c, **k: subprocess.CompletedProcess(c, 0, stdout=stdout, stderr=""))
+
+        self.assertEqual(merged, [9])
 
     def test_open_ended_window_searches_from_its_first_day(self):
         calls = []

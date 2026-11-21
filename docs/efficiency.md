@@ -11,7 +11,7 @@ One row per window; a window measures one configuration change. Data:
 <!-- efficiency:history:start -->
 | Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 40 | 6.82 | 3.02 | 38% | 1.86 | 27 | 16,632,661 | 5 | 72660 / 54713 |
+| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 36 | 7.58 | 3.36 | 38% | 1.86 | 30 | 18,480,735 | 5 | 72660 / 54713 |
 <!-- efficiency:history:end -->
 
 ## Method
@@ -21,14 +21,15 @@ One row per window; a window measures one configuration change. Data:
   only the aggregated row is published.
 - **Window**: starts on the day a change lands here and closes after at least 10 merged PRs. One
   change per window, so each step in the chart has one cause.
-- **Measured**: tokens, merged PRs (from GitHub, owner merges included), review rounds (code-review
+- **Measured**: tokens, merged PRs (from GitHub, owner merges included, bot PRs left out), review rounds (code-review
   runs per PR not started by another reviewer), PRs clean at the first review (one round, no fix),
   owner messages, active agent minutes (gaps between events of up to 15 minutes; longer ones count
   as paused), usage-limit hits, and the fixed context of each transcript's first call. Only events
   dated inside the window count, so a session that spans its edge adds only its work inside it.
 - **Restated baseline** (2026-11-21): first recorded as 31 merged PRs and $8.83 per PR, counting
-  only the merges agents ran; GitHub shows 40 merged in that window, so it is now $6.82 per PR, and
-  owner messages and active minutes per PR fall in proportion. Totals are unchanged.
+  only the merges agents ran; GitHub shows 36 merged in that window, not counting 4 Dependabot PRs,
+  so it is now $7.58 per PR, and owner messages and active minutes per PR fall in proportion.
+  Totals are unchanged.
 - **Estimated**: cost, at list prices per model with cache writes at 1.25×/2× of the input price
   and cache reads at that model's rate (0.05× on Opus and Sonnet 5.5, 0.025× on Fable 5.1). A subscription is billed by plan; the prices only make windows comparable.
 - **Not in the transcripts**: defects that escape review (bugs filed later, reverts) — checked

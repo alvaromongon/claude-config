@@ -156,7 +156,8 @@ def load_subagents(folder: Path, since: str | None = None,
 
 
 def merged_on_github(repo: str, since: str | None, until: str | None, run=subprocess.run) -> list[int]:
-    """PRs merged in the repo inside the window, owner merges included, which transcripts can't see."""
+    """PRs merged in the repo inside the window, owner merges included, which transcripts can't see.
+    PRs opened by bots (e.g. Dependabot) are left out: no agent worked on them."""
     if since and until:
         window = f"merged:{since}..{until}"
     elif since or until:
@@ -164,8 +165,8 @@ def merged_on_github(repo: str, since: str | None, until: str | None, run=subpro
     else:
         window = "is:merged"
     result = run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", window, "--limit", "1000",
-                  "--json", "number"], capture_output=True, text=True, check=True)
-    return sorted(pr["number"] for pr in json.loads(result.stdout))
+                  "--json", "number,author"], capture_output=True, text=True, check=True)
+    return sorted(pr["number"] for pr in json.loads(result.stdout) if not (pr.get("author") or {}).get("is_bot"))
 
 
 def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None = None,

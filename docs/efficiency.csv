@@ -1,2 +1,2 @@
 change,issue,repo,since,until,merged_prs,cost_per_pr_usd_est,human_msgs_per_pr,first_review_clean_pct,review_rounds_mean,active_min_per_pr,tokens_per_pr,usage_limit_hits,main_context,subagent_context
-Baseline,,alvaromongon/finance-agent,2026-10-16,2026-10-26,40,6.82,3.02,38,1.86,27,16632661,5,72660,54713
+Baseline,,alvaromongon/finance-agent,2026-10-16,2026-10-26,36,7.58,3.36,38,1.86,30,18480735,5,72660,54713
