@@ -63,6 +63,8 @@ class RoleTests(TempProject):
             ("a5", {"description": "Re-review corrección PR #46"}, [assistant("2026-10-20T10:04:00Z", **out)]),
             ("a6", {"description": "Checkpoint tras PR #46"}, [assistant("2026-10-20T10:05:00Z", "claude-sonnet-5-5", **out)]),
             ("a7", {"parentAgentId": "a2", "spawnDepth": 2}, [assistant("2026-10-20T10:02:30Z", **out)]),
+            ("a8", {"description": "Work-queue orchestrator"}, [assistant("2026-10-20T10:06:00Z", "claude-sonnet-5-5", **out)]),
+            ("a9", {"description": "Orquestar cola de trabajo"}, [assistant("2026-10-20T10:07:00Z", "claude-sonnet-5-5", **out)]),
         ])
 
         roles = self.measure()["cost"]["by_role"]
@@ -72,6 +74,7 @@ class RoleTests(TempProject):
         self.assertEqual(roles["security-review"], {"opus": 20.0})
         self.assertEqual(roles["fix"], {"sonnet": 10.0})
         self.assertEqual(roles["checkpoint"], {"sonnet": 10.0})
+        self.assertEqual(roles["orchestrator"], {"sonnet": 20.0})
 
 
 class OutcomeTests(TempProject):
@@ -104,6 +107,22 @@ class OutcomeTests(TempProject):
         outcomes = self.measure()["outcomes"]
 
         self.assertEqual(outcomes["review_rounds"], {46: 3, 50: 1})
+        self.assertEqual(outcomes["clean_first_review"], [50])
+
+    def test_counts_review_rounds_launched_by_an_orchestrator_subagent_but_not_a_reviewers_own_subagents(self):
+        orchestrated = {"parentAgentId": "orch", "spawnDepth": 2}
+        write_session(self.project, "s1", [assistant("2026-10-20T10:00:00Z")], subagents=[
+            ("orch", {"description": "Work-queue orchestrator", "spawnDepth": 1}, []),
+            ("a1", {"description": "Code review PR #46", **orchestrated}, []),
+            ("a2", {"description": "Review the correctness of the diff", "parentAgentId": "a1", "spawnDepth": 3}, []),
+            ("a3", {"description": "Fix review findings PR #46", **orchestrated}, []),
+            ("a4", {"description": "Re-review code PR #46", **orchestrated}, []),
+            ("a5", {"description": "Code review PR #50", **orchestrated}, []),
+        ])
+
+        outcomes = self.measure()["outcomes"]
+
+        self.assertEqual(outcomes["review_rounds"], {46: 2, 50: 1})
         self.assertEqual(outcomes["clean_first_review"], [50])
 
 
@@ -158,13 +177,44 @@ class ContextTests(TempProject):
 
 
 class WindowTests(TempProject):
-    def test_keeps_only_sessions_that_start_inside_the_window(self):
+    def test_counts_only_the_events_inside_the_window_even_when_a_session_spans_it(self):
+        out = {"output_tokens": 1_000_000}
+        merge = tool_use("Bash", command="gh pr merge 7 --squash")
         write_session(self.project, "old", [human("2026-10-01T10:00:00Z", "a")])
-        write_session(self.project, "new", [human("2026-10-20T10:00:00Z", "b")])
+        write_session(self.project, "spans", [
+            human("2026-10-14T10:00:00Z", "before"),
+            assistant("2026-10-14T10:01:00Z", **out),
+            human("2026-10-20T10:00:00Z", "inside"),
+            assistant("2026-10-20T10:01:00Z", content=[merge], **out),
+            tool_result("2026-10-20T10:01:30Z", merge["id"], "MERGED abc"),
+            human("2026-11-02T10:00:00Z", "after"),
+            assistant("2026-11-02T10:01:00Z", **out),
+        ], subagents=[
+            ("a1", {"description": "Implement issue #1"}, [assistant("2026-10-14T11:00:00Z", **out)]),
+            ("a2", {"description": "Implement issue #2"}, [assistant("2026-10-21T11:00:00Z", **out)]),
+        ])
 
         m = self.measure(since="2026-10-15", until="2026-10-31")
 
         self.assertEqual(m["sessions"], 1)
+        self.assertEqual(m["calls"], 2)
+        self.assertEqual(m["cost"]["total"], 40.0)
+        self.assertEqual(m["human"]["messages"], 1)
+        self.assertEqual(m["outcomes"]["merged_prs"], [7])
+        self.assertEqual(m["time"]["active_minutes"], 2)
+
+    def test_counts_review_rounds_only_for_reviews_inside_the_window(self):
+        write_session(self.project, "spans", [assistant("2026-10-20T10:00:00Z")], subagents=[
+            ("a1", {"description": "Code review PR #46"}, [assistant("2026-10-20T10:01:00Z")]),
+            ("a2", {"description": "Fix review findings PR #46"}, [assistant("2026-11-02T10:00:00Z")]),
+            ("a3", {"description": "Re-review code PR #46"}, [assistant("2026-11-02T10:05:00Z")]),
+            ("a4", {"description": "Code review PR #50"}, [assistant("2026-11-03T10:00:00Z")]),
+        ])
+
+        outcomes = self.measure(since="2026-10-15", until="2026-10-31")["outcomes"]
+
+        self.assertEqual(outcomes["review_rounds"], {46: 1})
+        self.assertEqual(outcomes["clean_first_review"], [46])
 
 
 class ReportTests(TempProject):
@@ -180,6 +230,14 @@ class ReportTests(TempProject):
         self.assertIn("Cost per merged PR", report)
         self.assertIn("$20.00", report)
         self.assertIn("estimated", report)
+
+
+class ArgumentTests(TempProject):
+    def test_rejects_a_project_folder_that_does_not_exist(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+            sm.main([str(self.project / "missing")])
+
+        self.assertEqual(stop.exception.code, 2)
 
 
 class RecordTests(TempProject):

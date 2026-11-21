@@ -29,6 +29,7 @@ CACHE_WRITE_5M, CACHE_WRITE_1H = 1.25, 2.0
 PAUSE = timedelta(minutes=15)  # a longer gap between events counts as paused, not active
 
 ROLES = [  # first match wins; matched against the Agent call's description
+    ("orchestrator", re.compile(r"orchestrat|orquest", re.I)),
     ("fix", re.compile(r"\bfix\b|ronda|rework|rehacer|apply|owner-authorized", re.I)),
     ("security-review", re.compile(r"secur|segurid|vulnerab|vulns", re.I)),
     ("code-review", re.compile(r"review|revisi[oó]n", re.I)),
@@ -65,9 +66,13 @@ def parse_time(ts: str) -> datetime:
 
 
 class Transcript:
-    """One JSONL file: its API calls (deduplicated by message id) and the events the metrics need."""
+    """One JSONL file: its API calls (deduplicated by message id) and the events the metrics need.
 
-    def __init__(self, path: Path):
+    With since/until (YYYY-MM-DD, inclusive), events dated outside the window are skipped, so a session
+    that spans the window's edge contributes only its work inside it.
+    """
+
+    def __init__(self, path: Path, since: str | None = None, until: str | None = None):
         self.calls: dict[str, dict] = {}
         self.timestamps: list[str] = []
         self.human_messages = 0
@@ -78,6 +83,9 @@ class Transcript:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError:
+                continue
+            day = (event.get("timestamp") or "")[:10]
+            if day and ((since and day < since) or (until and day > until)):
                 continue
             if event.get("timestamp"):
                 self.timestamps.append(event["timestamp"])
@@ -118,8 +126,10 @@ def _text(content) -> str:
     return " ".join(b.get("text", "") for b in content or [] if isinstance(b, dict))
 
 
-def load_subagents(folder: Path) -> list[tuple[str, dict, Transcript]]:
-    """Each subagent as (role, meta, transcript); a nested one takes its top-level ancestor's role."""
+def load_subagents(folder: Path, since: str | None = None,
+                   until: str | None = None) -> list[tuple[str, str | None, dict, Transcript]]:
+    """Each subagent as (role, parent's role, meta, transcript); one without a description takes its
+    parent's role. The parent's role tells a reviewer apart from the subagents it starts itself."""
     metas = {}
     for meta_path in folder.glob("agent-*.meta.json"):
         agent_id = meta_path.name[len("agent-"):-len(".meta.json")]
@@ -136,7 +146,9 @@ def load_subagents(folder: Path) -> list[tuple[str, dict, Transcript]]:
     for agent_id, meta in metas.items():
         transcript_path = folder / f"agent-{agent_id}.jsonl"
         if transcript_path.exists():
-            agents.append((resolve_role(agent_id), meta, Transcript(transcript_path)))
+            parent = meta.get("parentAgentId")
+            parent_role = resolve_role(parent) if parent in metas else None
+            agents.append((resolve_role(agent_id), parent_role, meta, Transcript(transcript_path, since, until)))
     return agents
 
 
@@ -152,15 +164,12 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
 
     for project in project_dirs:
         for main_path in sorted(Path(project).glob("*.jsonl")):
-            main = Transcript(main_path)
-            if not main.timestamps:
-                continue
-            start = min(main.timestamps)[:10]
-            if (since and start < since) or (until and start > until):
+            main = Transcript(main_path, since, until)
+            agents = load_subagents(main_path.with_suffix("") / "subagents", since, until)
+            if not main.timestamps and not any(transcript.timestamps for *_, transcript in agents):
                 continue
             sessions += 1
-            agents = load_subagents(main_path.with_suffix("") / "subagents")
-            for role, meta, transcript in [("main", {}, main), *agents]:
+            for role, parent_role, meta, transcript in [("main", None, {}, main), *agents]:
                 for message in transcript.calls.values():
                     family = model_family(message.get("model"))
                     usage = message.get("usage") or {}
@@ -174,8 +183,9 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
                 context = transcript.first_call_context()
                 if context is not None:
                     (main_contexts if role == "main" else sub_contexts).append(context)
-                pr = PR_IN_DESCRIPTION.search(meta.get("description", ""))
-                if pr and role == "code-review" and meta.get("spawnDepth", 1) == 1:
+                in_window = transcript.timestamps or not (since or until)  # undated runs count only without a window
+                pr = PR_IN_DESCRIPTION.search(meta.get("description", "")) if in_window else None
+                if pr and role == "code-review" and parent_role != "code-review":
                     rounds[int(pr.group(1))] += 1
                 if pr and role == "fix":
                     fixed.add(int(pr.group(1)))
@@ -263,8 +273,8 @@ def render_markdown(m: dict) -> str:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("projects", nargs="+", type=Path, help="folders under ~/.claude/projects")
-    parser.add_argument("--since", help="first session start date to include (YYYY-MM-DD)")
-    parser.add_argument("--until", help="last session start date to include (YYYY-MM-DD)")
+    parser.add_argument("--since", help="first day to include (YYYY-MM-DD); earlier events are left out")
+    parser.add_argument("--until", help="last day to include (YYYY-MM-DD); later events are left out")
     parser.add_argument("--json", action="store_true", help="print the raw metrics as JSON")
     parser.add_argument("--record", type=Path, metavar="CSV",
                         help="append the window to this efficiency log (e.g. docs/efficiency.csv)")
@@ -272,6 +282,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--change", help="with --record: the configuration change this window measures")
     parser.add_argument("--issue", help="with --record: number of the claude-config issue that tracks the change")
     args = parser.parse_args(argv)
+    missing = [str(project) for project in args.projects if not project.is_dir()]
+    if missing:
+        parser.error(f"no such project folder: {', '.join(missing)}")
     if args.record and not (args.repo and args.change):
         parser.error("--record needs --repo and --change")
     metrics = measure(args.projects, since=args.since, until=args.until)

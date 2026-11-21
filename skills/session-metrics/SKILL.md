@@ -17,17 +17,22 @@ python3 ~/.claude/skills/session-metrics/scripts/session_metrics.py \
 
 `<project>` is the repo's absolute path with every `/` and `.` replaced by `-` (e.g.
 `/Users/me/Code/app` → `-Users-me-Code-app`). Pass the worktree folders of the same repo too
-(`-Users-me-Code-app--claude-worktrees-*`) to count their sessions. A session belongs to the window
-in which it starts.
+(`-Users-me-Code-app--claude-worktrees-*`) to count their sessions, each as its own argument (in
+zsh, an unquoted variable holding several paths is passed as one; a missing folder is an error).
 
 ## Read the result
 
 - **Cost is estimated** (list prices in the script, with each model's cache-read rate); everything else is measured
   from the transcripts. Say so when quoting figures.
-- **Roles** come from each subagent's `Agent` description (`Implement…`, `Code review…`, `Fix…`,
-  `Checkpoint…`); a nested subagent counts towards its parent's role. `main` is the session the
-  user typed in — the work-queue orchestrator during a `/github-work-queue` run.
-- **Quality**: review rounds per PR count top-level code-review spawns; "clean at first review" is a
+- **Roles** come from each subagent's `Agent` description (`Work-queue orchestrator…`,
+  `Implement…`, `Code review…`, `Fix…`, `Checkpoint…`); a subagent without a description counts
+  towards its parent's role. `main` is the session the user typed in: since ADR 0008 the work queue
+  orchestrates in the `orchestrator` subagent, so `main` holds the launch, the report's hand-back
+  and whatever the user discusses in that session afterwards.
+- **Window**: only events dated inside `--since`/`--until` count, so a session that spans the
+  window's edge contributes only its work inside it.
+- **Quality**: review rounds per PR count each code-review spawn not started by another reviewer
+  (whether the queue's main session or its orchestrator launched it); "clean at first review" is a
   PR with one round and no fix subagent. Defects that escape review (bugs filed later, reverts) are
   not in the transcripts: check them with `gh` over the same window.
 - **Active time** adds gaps of up to 15 minutes between events; longer gaps are paused (waiting for
