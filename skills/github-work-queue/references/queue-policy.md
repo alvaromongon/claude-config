@@ -64,8 +64,9 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
 1. **Implement**: spawn a subagent (via the `Agent` tool, `model: "sonnet"`, fresh context) with
    a prompt that invokes `github-implement` with the issue number as argument. Wait for it to
    finish; collect branch/PR.
-2. **Review**: spawn two **separate** subagents in parallel (`model: "opus"`, fresh context each,
-   never the implementer's), each with `isolation: "worktree"` and told to run
+2. **Review**: record the PR's head SHA (`gh pr view <n> --json headRefOid -q .headRefOid`) —
+   the fix loop re-reviews from it. Spawn two **separate** subagents in parallel
+   (`model: "opus"`, fresh context each, never the implementer's), each with `isolation: "worktree"` and told to run
    `git fetch origin pull/<n>/head && git checkout --detach FETCH_HEAD` in that worktree first —
    so both review exactly the PR's head, without touching each other's or the main session's
    working tree. Not `gh pr checkout <n>`: the implementer usually leaves the issue branch checked
@@ -89,6 +90,26 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
 3. **Fix loop**: if either review raises blocking findings, spawn one more implementer subagent to
    address them, referencing both reviews' findings verbatim. One retry only — if it's still not
    clean after that, escalate (see below), don't keep looping.
+
+   Then re-review **only the fixed findings and the fix diff**, not the whole PR again: the first
+   reviews already covered it, and a second full review costs as much as the first. Run
+   `git fetch origin pull/<n>/head` and check the range `<reviewed SHA>..FETCH_HEAD`. If it holds
+   a merge commit (`git rev-list --merges`) or the reviewed SHA is no longer an ancestor of the
+   new head (`git merge-base --is-ancestor`), the range isn't the fix alone: run step 2 again in
+   full instead. Otherwise spawn, in one message and set up like step 2's reviewers (`opus`,
+   worktree on the new head, report-only):
+   - a **code re-reviewer**, always, with every blocking finding verbatim. It says for each one
+     whether it is fixed, and reports new problems in `git diff <reviewed SHA>..HEAD` only. Tell
+     it not to invoke `code-review`: that reviews the whole PR again.
+   - a **security re-reviewer**, only if the security review raised a blocking finding or the fix
+     touches security-relevant surface: `git diff --name-only` of the range lists a path under
+     `.github/`, a dependency manifest or lockfile, a container or deployment file, a file whose
+     path names secrets, credentials, tokens or auth, or an area of the brief's *Sensitive
+     areas*. Same scope: the security blockers and the fix diff, without invoking
+     `security-review`. Otherwise the first security review stands; say so in the report.
+
+   A blocking finding not fixed, or a new blocking one, means the fix loop didn't produce a clean
+   review.
 4. **CI**: wait for the PR's checks (`gh pr checks <n> --watch` or poll) to go green.
 5. **Merge or hand off**: if everything above is clean and `docs/agents/workflow.md` says
    `Unattended merge: yes` (the default), merge (`gh pr merge --squash` or the repo's configured
@@ -96,9 +117,9 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    ticket marked done on this skill's side and continue the queue; don't block other frontier
    tickets on this one's human review.
 6. **Checkpoint**: collect the ticket's findings — the PR's *Learned* section and every
-   non-blocking finding of both reviews still standing after the fix round, each with the PR it
-   came from — and run a *Checkpoint* if there are any, or if an outline in the milestone now has
-   all its blockers closed. Also after an escalated ticket: its non-blocking findings count too.
+   non-blocking finding of the first reviews and the re-reviews that the fix round didn't
+   address, each with the PR it came from — and run a *Checkpoint* if there are any, or if an
+   outline in the milestone now has all its blockers closed. Also after an escalated ticket: its non-blocking findings count too.
    Otherwise skip it and say so in the report.
 7. **Recompute the frontier** (closing this ticket may unblock others, and the checkpoint may have
    briefed outlines or added tickets) and continue.

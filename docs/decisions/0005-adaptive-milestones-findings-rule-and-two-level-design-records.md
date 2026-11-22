@@ -134,10 +134,20 @@ behind it yet; measure it over the next three milestones.
   longer fits (what was learned changes its outcome, its blockers or the order of the slices), it
   does not rewrite it. It hands the remaining outlines to `github-refine` (`opus`, effort high),
   or to the owner under R1 when the spec's bounds move.
-- The per-PR reviewers stay on `opus` with their full scope, including `security-review` on
+- The per-PR first reviews stay on `opus` with their full scope, including `security-review` on
   documentation-only PRs: the most valuable finding of the first milestone (entries stranded by
   the quarterly archive, giving a wrong R) came from the security re-review of a documentation PR
-  (#26 in `finance-agent`). The savings come from the checkpoint, not from the review gate.
+  (#26 in `finance-agent`). The savings come from the checkpoint, not from the first review.
+- **Re-reviews after the fix round are scoped** (edited 2026-11-22): an `opus` reviewer checks
+  each blocking finding and the fix commits' diff only; the security re-review runs only when the
+  security review raised a blocker or the fix touches security-relevant surface (workflows,
+  dependency manifests, deployment files, secrets or auth, the brief's sensitive areas). A fix
+  range holding a merge commit or rewritten history gets a full re-review. Why: a full re-review
+  cost as much as the first one (measured in `finance-agent`'s transcripts at list prices:
+  `code-review` $1.59 against $1.40 on average, 2026-10-16 to 2026-10-26), and re-reviews were
+  18 % and 22 % of the whole estimated cost in two windows (24 and 12 `code-review` re-reviews).
+  What we give up: a second look at the code outside the fix, which is how PR #26's finding was found; if a
+  defect escapes that only a full re-review would have seen, full re-reviews come back.
 - The spec's close-out reads the checkpoints' records instead of reviewing the milestone's code
   again.
 - Refinement orders slices so the success metric becomes measurable as early as possible (a check

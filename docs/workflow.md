@@ -33,9 +33,10 @@ flowchart LR
   (push policy and `Unattended merge` in `docs/agents/workflow.md`), and GitHub's own ruleset
   (required checks, no force-push), which agent merges never bypass.
 - **Per-ticket loop** of the work queue: implement in a subagent → `code-review` and
-  `security-review` in parallel, each in its own worktree on the PR branch → one fix round →
-  CI → merge or hand off → checkpoint → recompute the frontier. A stuck ticket is relabeled
-  `ready-for-human` with a comment and the queue moves on. Details: [queue policy](../skills/github-work-queue/references/queue-policy.md);
+  `security-review` in parallel, each in its own worktree on the PR branch → one fix round,
+  re-reviewed only on the fixed findings and the fix diff → CI → merge or hand off → checkpoint →
+  recompute the frontier. A stuck ticket is relabeled `ready-for-human` with a comment and the
+  queue moves on. Details: [queue policy](../skills/github-work-queue/references/queue-policy.md);
   stop conditions: [delivery](../skills/github-implement/references/delivery.md).
 - **Just-in-time refinement and findings**: `github-refine` briefs only the frontier; the other
   slices are outlines. After each ticket with findings (its PR's *Learned* section, the reviews'
