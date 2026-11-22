@@ -167,6 +167,12 @@ moves a number, revisit that ADR.
   neither a check nor a named metric, SLO objectives with no originating ADR, an objective with no measured value, and an
   *Aspirational* row with no stated gap or plan.
 - Repo `CLAUDE.md` says that designs are recorded as ADRs proposed via PR.
+- Versioned `.claude/settings.json` `deny` for claude.ai connectors that code work doesn't use
+  (`mcp__claude_ai_<Name>`: Claude Docs, Gmail, Google Drive, Google Sheets, Shopify — keep
+  documentation connectors such as Microsoft Learn). It drops their tool names from every call:
+  −3.2k tokens per first call, measured headless in the workflow sandbox (4 runs, 2026-11-22).
+  Desktop sessions name connectors by account UUID, so the rule likely doesn't reach them; their
+  server instructions stay either way ([#12](https://github.com/alvaromongon/claude-config/issues/12)).
 - Versioned `.claude/settings.json`: `allow` build/test/format/coverage/local gate and read-only
   git (`status`, `diff`, `log`); `ask` for `git push` unless the repo's push policy allows it
   (e.g. repos running the autonomous GitHub workflow allow pushes to `issue-*` branches — set up by
