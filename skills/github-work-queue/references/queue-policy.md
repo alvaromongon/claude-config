@@ -101,11 +101,12 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    - a **code re-reviewer**, always, with every blocking finding verbatim. It says for each one
      whether it is fixed, and reports new problems in `git diff <reviewed SHA>..HEAD` only. Tell
      it not to invoke `code-review`: that reviews the whole PR again.
-   - a **security re-reviewer**, only if the security review raised a blocking finding or the fix
-     touches security-relevant surface: `git diff --name-only` of the range lists a path under
+   - a **security re-reviewer**, only if a blocking finding is about security — whichever review
+     raised it: the code review may block what the security review rated non-blocking — or the
+     fix touches security-relevant surface: `git diff --name-only` of the range lists a path under
      `.github/`, a dependency manifest or lockfile, a container or deployment file, a file whose
      path names secrets, credentials, tokens or auth, or an area of the brief's *Sensitive
-     areas*. Same scope: the security blockers and the fix diff, without invoking
+     areas*. Same scope: the security-relevant blockers and the fix diff, without invoking
      `security-review`. Otherwise the first security review stands; say so in the report.
 
    A blocking finding not fixed, or a new blocking one, means the fix loop didn't produce a clean
