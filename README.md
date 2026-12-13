@@ -30,16 +30,16 @@ Measured on real work in public repos from Claude Code's session transcripts; on
 published. History, method and how a window is recorded: [docs/efficiency.md](docs/efficiency.md).
 
 <!-- efficiency:snapshot:start -->
-Latest window: **[Orchestrator on Sonnet](https://github.com/alvaromongon/claude-config/issues/11)** on `alvaromongon/finance-agent`, 2026-11-02 → 2026-11-21, 12 merged PRs (since the baseline).
+Latest window: **[Scoped re-review](https://github.com/alvaromongon/claude-config/issues/13)** on `alvaromongon/finance-agent`, 2026-11-23 → 2026-12-13, 26 merged PRs (since the baseline).
 
-**Note**: Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR.
+**Note**: Easier ticket mix: 58% of PRs clean at first review (baseline 38%, previous window 10%) and 1.17 review rounds (1.86), so fewer fixes and re-reviews to scope. Cost per PR returned to the baseline level, but this window doesn't isolate what the scoped re-review saved per re-review. Escaped defects not checked yet.
 
 | Metric | Latest | vs baseline |
 |---|---|---|
-| Cost per merged PR (estimated, list prices) | $12.53 | +65% |
-| Owner messages per merged PR | 3.42 | +2% |
-| PRs clean at first review | 10% | −74% |
-| Active agent minutes per merged PR | 27 | −10% |
+| Cost per merged PR (estimated, list prices) | $7.70 | +2% |
+| Owner messages per merged PR | 2.92 | −13% |
+| PRs clean at first review | 58% | +53% |
+| Active agent minutes per merged PR | 26 | −13% |
 
 ```mermaid
 ---
@@ -49,9 +49,9 @@ config:
 ---
 xychart-beta
     title "Cost per merged PR (USD, estimated)"
-    x-axis ["Baseline", "Orchestrator on Sonnet"]
+    x-axis ["Baseline", "Orchestrator on Sonnet", "Scoped re-review"]
     y-axis 0 --> 16
-    bar [7.58, 12.53]
+    bar [7.58, 12.53, 7.70]
 ```
 
 ```mermaid
@@ -62,9 +62,9 @@ config:
 ---
 xychart-beta
     title "Owner messages per merged PR"
-    x-axis ["Baseline", "Orchestrator on Sonnet"]
+    x-axis ["Baseline", "Orchestrator on Sonnet", "Scoped re-review"]
     y-axis 0 --> 4
-    bar [3.36, 3.42]
+    bar [3.36, 3.42, 2.92]
 ```
 <!-- efficiency:snapshot:end -->
 
