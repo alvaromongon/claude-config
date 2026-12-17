@@ -56,14 +56,16 @@ weak, and draft the final version. The direction is mine; the research and the w
 2. **Why it matters**: the customer, money, risk or date it affects.
 3. **Options weighed**: at least two, including buy and do-nothing when they apply, each with its
    trade-off and risk.
-4. **Decision and what we give up**: the accepted trade-off and what would change our mind. If it
-   adds complexity, why the simple option isn't enough and how it behaves as it grows.
+4. **Decision and what we give up**: the accepted trade-off, the most concrete counterexample or
+   edge case tried against it and how it held, and what would change our mind. If it adds
+   complexity, why the simple option isn't enough and how it behaves as it grows.
 5. **Sequence by impact**: what goes first and why.
 6. **Measurable outcome and scope**: a number (time, cost, risk, customers) with how it will be
    measured, and which teams or people it affects.
 
 Every figure is labelled as **measured** (with its source, and for a measurement its runs, spread
-and what limits it) or **estimated** (with its assumption);
+and what limits it) or **estimated** (with its assumption), and every other claim the conclusion
+rests on as **verified** (how) or **assumed** (from what);
 a rough estimate beats no number, an invented one is never acceptable. An estimate that drives a
 target gets a date or milestone by which it will be measured. Size effort in agent execution time,
 with the human steps (reviews, merges, approvals) listed separately. Pick the pattern or example

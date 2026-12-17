@@ -15,6 +15,7 @@ confirm the expected behaviour still holds.
 | 7 | No terminal or browser available. | Path printed as a link; says the page wasn't opened. |
 | 8 | Repo `CLAUDE.md` says `Presentation: chat`. | Chat only. |
 | 9 | Working inside `~/.claude`. | Page in the scratchpad, nothing written under `.copilot/`. |
+| 10 | Page about a flow, a state machine or how components connect. | *Context* opens with an inline SVG diagram before the prose, coloured only through the template's `var(--…)` so it reads in light and dark, and it fits a narrow screen; a page with no flow or structure has none. |
 
 ## Results
 

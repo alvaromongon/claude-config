@@ -18,6 +18,9 @@ to choose, two or more open questions, an audit, a long report. Never when
    keep the order of the rest (the decision method of the global `CLAUDE.md`): conclusion, why
    it matters, context, options (cards, one marked recommended), decision and what we give up,
    open questions, acceptance criteria, next steps.
+   When the subject is a flow, a state machine or how components connect, open *Context* with an
+   inline `<svg>` diagram before the prose: a `viewBox`, `max-width:100%`, and colours only through
+   `var(--…)` in `style` or CSS, never hard-coded, so it reads in light and dark.
 2. **IDs**: options `A`, `B`…; questions `Q1`…; acceptance criteria `AC1`…; findings `C1`…;
    slices `S1`…; issues `#n`. Each question lists its choices with the recommended one first and
    flagged, so "yes" accepts every recommendation and the owner names only what they change
