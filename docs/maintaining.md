@@ -49,5 +49,8 @@ linked ADR.
    and the pstack port [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude)
    besides mattpocock/skills, with a marker per source in `docs/upstream-watch.md` (ADR 0004).
 3. **After a couple of milestones on the new flow**: a `retro` skill that turns mechanical lessons
-   into checks rather than instructions, and review flags for a lowered bar — thresholds edited
-   down, skipped or deleted tests, new suppressions (ADR 0004, implementation layer).
+   into checks rather than instructions (ADR 0004, implementation layer). The check for a lowered
+   bar — thresholds edited down, skipped or deleted tests, new suppressions — moved to
+   [#20](https://github.com/alvaromongon/claude-config/issues/20).
+4. **Efficiency round 1**: the changes still open, their order and track (window or lab) are in
+   [#10](https://github.com/alvaromongon/claude-config/issues/10).

@@ -23,6 +23,11 @@ One row per window; a window measures one configuration change. Data:
   only the aggregated row is published.
 - **Window**: starts on the day a change lands here and closes after at least 10 merged PRs. One
   change per window, so each step in the chart has one cause.
+- **Two tracks**: a change gets a window when it is expected to move a metric by ≥ 10% or changes
+  what reaches the owner. A change too small for a window to resolve (< ~10%) or deterministic
+  (a script, a check) is measured in the workflow sandbox instead and applied without a window,
+  in parallel with the open one; its issue records the lab result, and it gets no row here. Each
+  round's issue lists its changes by track and order.
 - **Measured**: tokens, merged PRs (from GitHub, owner merges included, bot PRs left out), review rounds (code-review
   runs per PR not started by another reviewer), PRs clean at the first review (one round, no fix),
   owner messages, active agent minutes (gaps between events of up to 15 minutes; longer ones count
