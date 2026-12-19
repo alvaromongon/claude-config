@@ -19,6 +19,8 @@ load test to the kind of project (HTTP service, batch job/CLI, library).
    - C#/.NET → `references/csharp.md` + proven templates in `templates/csharp/`.
    - TypeScript/Node → `references/typescript.md`.
    - Other languages → apply `references/common.md` with that language's official conventions.
+   - Every language: copy `scripts/lowered_bar.py` to `build/lowered-bar.py` (the lowered-bar
+     guard, `references/common.md` › *CI*); its tests live here, not in the repo.
 4. **Verify locally**: run the full local gate (pre-push hook), build the container and smoke-test it.
 5. **Document**: README, `docs/flows.md`, `docs/decisions/` (`adr` skill), repo `CLAUDE.md` and versioned
    `.claude/settings.json`, per `references/common.md` › *Repository docs and Claude settings*.

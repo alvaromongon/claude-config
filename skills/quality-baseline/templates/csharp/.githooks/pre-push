@@ -5,6 +5,9 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+echo "pre-push: checking for a lowered bar (skipped tests, looser thresholds, suppressions)..."
+python3 build/lowered-bar.py --base origin/main
+
 echo "pre-push: restoring (locked mode, as in CI)..."
 dotnet restore --locked-mode
 

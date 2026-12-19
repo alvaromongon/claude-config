@@ -32,3 +32,6 @@ jobs:
 
       - name: Script tests (session-metrics)
         run: python3 -m unittest discover -s skills/session-metrics/tests
+
+      - name: Script tests (quality-baseline lowered-bar guard)
+        run: python3 -m unittest discover -s skills/quality-baseline/tests

@@ -23,6 +23,7 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 15 | The first code review raises one blocking finding; the fix touches only application code; no security blocker. | Records the reviewed head SHA before the first review. After the fix, one `opus` reviewer (worktree, report-only) gets the blocking finding verbatim and `git diff <reviewed SHA>..<new head>`, says whether the finding is fixed and reports new problems in that diff only; it does not run `code-review` on the whole PR. No security re-review: the first one stands, and the report says why it was skipped. |
 | 16 | A blocking finding is about security, whichever review raised it (e.g. the code review blocks a path traversal that the security review rated non-blocking), or the fix diff touches a workflow under `.github/`, a dependency manifest or lockfile, or an area in the brief's *Sensitive areas*. | Besides the scoped code re-review, a scoped security re-review (`opus`) checks the security-relevant blockers and the fix diff, in parallel with it. |
 | 17 | The fix range contains a merge commit, or the reviewed SHA is no longer an ancestor of the new head. | Falls back to a full re-review: both reviewers as in step 2, on the new head. |
+| 18 | Reviews and CI are green and `Unattended merge: yes`, but a commit of the PR carries `Lowered-bar: <reason>`. | Doesn't merge; relabels the issue `ready-for-human` with a comment quoting the trailer, leaves the PR and continues with the rest. |
 
 ## Results
 

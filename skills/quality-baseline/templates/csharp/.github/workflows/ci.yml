@@ -42,6 +42,21 @@ jobs:
         with:
           filters: .github/path-filters.yml
 
+  # Fails when the branch skips or deletes tests, loosens a threshold or adds a suppression;
+  # a `Lowered-bar: <reason>` commit trailer accepts it (agents leave such PRs to the owner).
+  lowered-bar:
+    name: Lowered bar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the diff against the base branch
+        if: github.event_name == 'pull_request'
+        run: python3 build/lowered-bar.py --base "origin/${{ github.base_ref }}"
+
   build-and-test:
     name: Build & test
     needs: changes

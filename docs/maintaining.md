@@ -5,7 +5,8 @@
 - **Conventions**: skills in English, one folder each, `SKILL.md` kept short with detail in
   `references/`. Architecturally significant changes get an ADR (`adr` skill).
 - **Checks**: `python3 .github/scripts/validate.py` (skill frontmatter, relative links, YAML/JSON,
-  efficiency blocks in sync with [`efficiency.csv`](efficiency.csv)), `shellcheck` on template scripts and `python3 -m unittest discover -s skills/session-metrics/tests`
+  efficiency blocks in sync with [`efficiency.csv`](efficiency.csv)), `shellcheck` on template scripts and `python3 -m unittest discover -s <dir>` for
+  `skills/session-metrics/tests` and `skills/quality-baseline/tests`
   — the same as the [Docs workflow](../.github/workflows/docs.yml).
 - **Behaviour**: before a significant edit to a workflow skill, walk through its
   `evals/scenarios.md` and confirm each expected behaviour still holds.

@@ -51,6 +51,9 @@ Matches the defaults in `github-workflow-setup`'s `templates/workflow.md` (check
   payments, infra, CI) that the brief's *Sensitive areas* field doesn't list.
 - The issue doesn't actually carry `ready-for-agent`, or one of its blocking issues isn't closed
   yet.
+- The lowered-bar guard (`build/lowered-bar.py`, in the local gate) stays red and the only way to
+  green is to skip or delete a test, loosen a threshold or add a suppression. Fix the code instead;
+  never add a `Lowered-bar:` trailer — that is the owner's call.
 
 On any of these: stop, report what you found and why you stopped, and leave the branch/commits as
 they are for a human to pick up — don't push partial work as if it were done.

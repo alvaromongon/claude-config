@@ -112,7 +112,10 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    A blocking finding not fixed, or a new blocking one, means the fix loop didn't produce a clean
    review.
 4. **CI**: wait for the PR's checks (`gh pr checks <n> --watch` or poll) to go green.
-5. **Merge or hand off**: if everything above is clean and `docs/agents/workflow.md` says
+5. **Merge or hand off**: if any commit of the PR carries a `Lowered-bar:` trailer
+   (`git log --format=%B <base>..<head> | grep '^Lowered-bar:'`), don't merge, whatever the
+   setting below: escalate the ticket (*Escalation*) quoting the trailer, since only the owner
+   may accept a lowered bar. Otherwise, if everything above is clean and `docs/agents/workflow.md` says
    `Unattended merge: yes` (the default), merge (`gh pr merge --squash` or the repo's configured
    strategy). With `Unattended merge: no`, stop at "ready for your review" instead — but keep the
    ticket marked done on this skill's side and continue the queue; don't block other frontier
@@ -128,7 +131,8 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
 ## Escalation
 
 Same triggers as `github-implement`'s stop conditions, plus:
-- the fix loop in step 3 didn't produce a clean review.
+- the fix loop in step 3 didn't produce a clean review;
+- a commit of the PR carries a `Lowered-bar:` trailer (step 5).
 
 When a brief's acceptance criteria already require a sensitive area its *Sensitive areas* field
 doesn't list, escalate it while building the queue instead of spawning an implementer that would

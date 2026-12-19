@@ -93,6 +93,16 @@ moves a number, revisit that ADR.
 - Gates: format check, build with warnings as errors + analyzers, locked restore, vulnerable
   dependency audit, tests with coverage (≥ 80% lines, fail below), coverage summary to
   `$GITHUB_STEP_SUMMARY`, upload results, container build + Trivy scan (CRITICAL/HIGH).
+- **Lowered-bar guard** (`Lowered bar` job, on pull requests, required check): `build/lowered-bar.py`,
+  copied from this skill's `scripts/lowered_bar.py` (Python 3.9+, stdlib only, one script for every
+  language), diffs the branch against its merge base and fails on skipped or focused tests, deleted
+  tests (more test declarations removed than added, so moves and renames pass), coverage or
+  load-test thresholds made looser or removed, and new suppressions outside test files (`#pragma warning disable`,
+  `[SuppressMessage]`, `<NoWarn>`, `[ExcludeFromCodeCoverage]`, `eslint-disable`, `@ts-ignore`,
+  `c8 ignore`…). The job checks out with `fetch-depth: 0` and passes
+  `--base origin/${{ github.base_ref }}`. When the owner agrees the bar must move, a commit trailer
+  `Lowered-bar: <reason>` accepts the findings (the check passes and lists them); agents never add
+  it, and agent workflows leave a PR carrying it to the owner (`github-work-queue` escalates it).
 - Separate CodeQL workflow (PR + push + weekly schedule). Dependabot for packages, actions, docker,
   each with `cooldown` (e.g. 7 days) so a just-published — possibly compromised — version isn't
   proposed immediately.
@@ -179,8 +189,8 @@ moves a number, revisit that ADR.
   `github-workflow-setup`).
 
 ## Local gate
-Versioned `.githooks/pre-push` running the same checks as CI (locked restore, vulnerable
-dependencies, format, build, tests, coverage), enabled automatically (`git config core.hooksPath
+Versioned `.githooks/pre-push` running the same checks as CI (lowered-bar guard against
+`origin/main`, locked restore, vulnerable dependencies, format, build, tests, coverage), enabled automatically (`git config core.hooksPath
 .githooks` from the build/install step). CodeQL, the container scan and the load test stay CI-only.
 A locked restore fails when a lock file is stale: update it deliberately (`dotnet restore
 --force-evaluate`, `pnpm install`) and commit it.
