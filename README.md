@@ -32,7 +32,7 @@ published. History, method and how a window is recorded: [docs/efficiency.md](do
 <!-- efficiency:snapshot:start -->
 Latest window: **[Scoped re-review](https://github.com/alvaromongon/claude-config/issues/13)** on `alvaromongon/finance-agent`, 2026-11-23 → 2026-12-13, 26 merged PRs (since the baseline).
 
-**Note**: Easier ticket mix: 58% of PRs clean at first review (baseline 38%, previous window 10%) and 1.17 review rounds (1.86), so fewer fixes and re-reviews to scope. Cost per PR returned to the baseline level, but this window doesn't isolate what the scoped re-review saved per re-review. Escaped defects not checked yet.
+**Note**: Easier ticket mix: 58% of PRs clean at first review (baseline 38%, previous window 10%) and 1.17 review rounds (1.86), so fewer fixes and re-reviews to scope. Cost per PR returned to the baseline level, but this window doesn't isolate what the scoped re-review saved per re-review. Escaped defects traced on 2026-12-19: none attributable to the change (#13).
 
 | Metric | Latest | vs baseline |
 |---|---|---|
