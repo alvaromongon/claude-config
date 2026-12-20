@@ -51,6 +51,18 @@ class RowTests(unittest.TestCase):
 
         self.assertEqual(r["note"], "Harder tickets.")
 
+    def test_records_the_prs_that_reached_the_owner_per_merged_pr(self):
+        reached = {**METRICS, "outcomes": {**METRICS["outcomes"], "owner_reach": {"reached": list(range(62))}}}
+
+        r = ef.row_from(reached, repo="o/r", change="x", since=None, until=None)
+
+        self.assertEqual(r["owner_prs_per_merged_pr"], "2.00")  # 62 of 31 merged
+
+    def test_leaves_the_column_empty_when_github_was_not_read(self):
+        r = ef.row_from(METRICS, repo="o/r", change="x", since=None, until=None)
+
+        self.assertEqual(r["owner_prs_per_merged_pr"], "")
+
     def test_refuses_a_window_with_no_merged_prs(self):
         empty = {**METRICS, "outcomes": {**METRICS["outcomes"], "merged_prs": []}}
 
@@ -103,10 +115,19 @@ class RenderTests(unittest.TestCase):
         self.assertIn("| Harder tickets. |", ef.render_history(rows))
         self.assertNotIn("**Note**", ef.render_snapshot(rows[:1]))
 
+    def test_snapshot_and_history_show_the_prs_that_reached_the_owner_or_n_a_when_not_measured(self):
+        rows = [row("Baseline", "12.17", "4.00", owner_prs_per_merged_pr="0.50"),
+                row("Next", "10.00", "3.00", owner_prs_per_merged_pr="0.25"), row("Older", "9.00", "3.00")]
+
+        self.assertIn("| PRs that reached the owner per merged PR | n/a | — |", ef.render_snapshot(rows))
+        self.assertIn("| 0.25 |", ef.render_history(rows))
+        self.assertIn("| n/a |", ef.render_history(rows))
+        self.assertIn("−50%", ef.render_snapshot(rows[:2]))
+
     def test_history_lists_every_window(self):
         history = ef.render_history(self.rows)
 
-        self.assertIn("| Baseline | o/r | 2026-10-16 → 2026-10-26 | 31 | 12.17 |", history)
+        self.assertIn("| Baseline | o/r | 2026-10-16 → 2026-10-26 | 31 | 12.17 | 4.00 |", history)
         self.assertIn("| [Sonnet orchestrator](", history)
 
 

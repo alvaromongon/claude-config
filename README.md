@@ -38,6 +38,7 @@ Latest window: **[Scoped re-review](https://github.com/alvaromongon/claude-confi
 |---|---|---|
 | Cost per merged PR (estimated, list prices) | $7.70 | +2% |
 | Owner messages per merged PR | 2.92 | −13% |
+| PRs that reached the owner per merged PR | 0.15 | +87% |
 | PRs clean at first review | 58% | +53% |
 | Active agent minutes per merged PR | 26 | −13% |
 
