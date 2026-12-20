@@ -95,9 +95,12 @@ moves a number, revisit that ADR.
   `$GITHUB_STEP_SUMMARY`, upload results, container build + Trivy scan (CRITICAL/HIGH).
 - **Lowered-bar guard** (`Lowered bar` job, on pull requests, required check): `build/lowered-bar.py`,
   copied from this skill's `scripts/lowered_bar.py` (Python 3.9+, stdlib only, one script for every
-  language), diffs the branch against its merge base and fails on skipped or focused tests, deleted
-  tests (more test declarations removed than added, so moves and renames pass), coverage or
-  load-test thresholds made looser or removed, and new suppressions outside test files (`#pragma warning disable`,
+  language), diffs the branch against its merge base and fails on skipped or focused tests (a plain
+  `[Fact]`/`[Theory]` switched to a custom attribute such as `[CiOnlyFact]` counts), deleted tests
+  (more test declarations removed than added, custom `[XxxFact]` included, so moves and renames pass),
+  coverage or load-test thresholds made looser or removed (SLO constants in test files such as
+  `p95Ms`, `maxErrorRate` or `objective` included; package versions and lock files are not
+  thresholds), and new suppressions outside test files (`#pragma warning disable`,
   `[SuppressMessage]`, `<NoWarn>`, `[ExcludeFromCodeCoverage]`, `eslint-disable`, `@ts-ignore`,
   `c8 ignore`…). The job checks out with `fetch-depth: 0` and passes
   `--base origin/${{ github.base_ref }}`. When the owner agrees the bar must move, a commit trailer

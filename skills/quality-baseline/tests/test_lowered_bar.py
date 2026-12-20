@@ -135,6 +135,82 @@ class LoweredThresholds(unittest.TestCase):
         self.assertEqual(kinds(text), [])
 
 
+class DependencyManifests(unittest.TestCase):
+    def test_package_version_bump_named_coverage_is_not_a_finding(self):
+        text = diff("Directory.Packages.props",
+                    removed=['    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />'],
+                    added=['    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.11.2" />'])
+        self.assertEqual(kinds(text), [])
+
+    def test_package_reference_bump_named_coverage_is_not_a_finding(self):
+        text = diff("tests/Api.Tests/Api.Tests.csproj",
+                    removed=['<PackageReference Include="coverlet.collector.coverage" Version="6.1.0" />'],
+                    added=['<PackageReference Include="coverlet.collector.coverage" Version="6.0.0" />'])
+        self.assertEqual(kinds(text), [])
+
+    def test_npm_dependency_bump_named_coverage_is_not_a_finding(self):
+        text = diff("package.json", removed=['    "@vitest/coverage-v8": "^2.1.0",'],
+                    added=['    "@vitest/coverage-v8": "^2.0.5",'])
+        self.assertEqual(kinds(text), [])
+
+    def test_lock_files_are_ignored(self):
+        text = diff("package-lock.json", removed=['      "version": "2.1.0", "coverage": 1'],
+                    added=['      "version": "2.0.0", "coverage": 0']) + \
+            diff("tests/Api.Tests/packages.lock.json", removed=['"Coverage": { "resolved": "18.12.0" }'],
+                 added=['"Coverage": { "resolved": "18.11.0" }'])
+        self.assertEqual(kinds(text), [])
+
+    def test_a_coverage_script_in_package_json_is_still_checked(self):
+        text = diff("package.json", removed=['"test:coverage": "node --test --test-coverage-lines=80",'],
+                    added=['"test:coverage": "node --test --test-coverage-lines=70",'])
+        self.assertEqual(kinds(text), ["lowered threshold"])
+
+
+class SloConstants(unittest.TestCase):
+    def test_flags_loosened_k6_slo_constants(self):
+        text = diff("tests/Api.LoadTests/scripts/best-stories.js",
+                    removed=["  p95Ms: 50,", "  maxErrorRate: 0.001,"],
+                    added=["  p95Ms: 500,", "  maxErrorRate: 0.5,"])
+        self.assertEqual(kinds(text), ["lowered threshold", "lowered threshold"])
+
+    def test_flags_loosened_csharp_slo_objective(self):
+        text = diff("tests/Shop.LoadTests/Sync/OrderSyncSloTests.cs",
+                    removed=['        MeasureAsync("Regular run", "B", orders: 10, objective: TimeSpan.FromSeconds(10));'],
+                    added=['        MeasureAsync("Regular run", "B", orders: 10, objective: TimeSpan.FromSeconds(20));'])
+        self.assertEqual(kinds(text), ["lowered threshold"])
+
+    def test_tightened_slo_constants_are_not_findings(self):
+        text = diff("tests/Api.LoadTests/scripts/best-stories.js",
+                    removed=["  p99Ms: 100,", "  maxErrorRate: 0.01,"], added=["  p99Ms: 80,", "  maxErrorRate: 0.001,"])
+        self.assertEqual(kinds(text), [])
+
+    def test_slo_like_names_outside_tests_are_ignored(self):
+        text = diff("src/config.js", removed=["  p95Ms: 50,"], added=["  p95Ms: 500,"])
+        self.assertEqual(kinds(text), [])
+
+
+class CustomTestAttributes(unittest.TestCase):
+    def test_flags_deleted_test_with_custom_fact(self):
+        text = diff("tests/Shop.LoadTests/SloTests.cs", removed=["    [SloFact]", "    public void Backlog() { }"])
+        self.assertEqual(kinds(text), ["deleted test"])
+
+    def test_flags_custom_fact_with_skip(self):
+        text = diff("tests/Shop.UnitTests/FooTests.cs", added=['    [CiOnlyFact(Skip = "later")]'])
+        self.assertEqual(kinds(text), ["skipped test"])
+
+    def test_flags_test_switched_to_a_custom_conditional_attribute(self):
+        text = diff("tests/Shop.UnitTests/FooTests.cs", removed=["    [Fact]"], added=["    [CiOnlyFact]"])
+        self.assertEqual(kinds(text), ["skipped test"])
+
+    def test_new_test_with_custom_attribute_is_not_a_finding(self):
+        text = diff("tests/Shop.UnitTests/FooTests.cs", added=["    [LinuxOnlyFact]", "    public void Loads() { }"])
+        self.assertEqual(kinds(text), [])
+
+    def test_a_custom_theory_kept_as_is_is_not_a_finding(self):
+        text = diff("tests/Shop.UnitTests/FooTests.cs", removed=["    [LinuxOnlyTheory]"], added=["    [LinuxOnlyTheory]  "])
+        self.assertEqual(kinds(text), [])
+
+
 class Scope(unittest.TestCase):
     def test_markdown_and_the_guard_itself_are_ignored(self):
         text = diff("README.md", added=["Use `test.skip(` never; `#pragma warning disable` is blocked."]) + \
