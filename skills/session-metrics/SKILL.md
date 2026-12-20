@@ -38,8 +38,19 @@ zsh, an unquoted variable holding several paths is passed as one; a missing fold
 - **Merged PRs** come from GitHub when `--repo` is given (`gh pr list --state merged` over the
   window), so owner merges count and PRs opened by bots (Dependabot) don't; without it, only the
   merges agents ran in the transcripts.
+- **PRs that reached the owner** (only with `--repo`, read with `gh api`): merged PRs the work queue
+  escalated to `ready-for-human` while open, plus PRs opened in the window and still open at its
+  end, per merged PR. Owner merges are not measurable from GitHub (the queue merges with the
+  owner's login); method and limits in `docs/efficiency.md`.
 - **Active time** adds gaps of up to 15 minutes between events; longer gaps are paused (waiting for
   the user, usage limits).
+
+## What the owner's messages ask for
+
+`scripts/owner_messages.py` counts the owner's messages per merged PR by category (R1 decisions, R5
+confirmations, pivots, merges and reviews, fix requests, other) and lists requests repeated across
+sessions as skill/rule candidates. Same arguments as above plus `--repo` or `--merged N`; rules and
+reading in `references/owner-messages.md`.
 
 ## Record a window (this repo's efficiency log)
 

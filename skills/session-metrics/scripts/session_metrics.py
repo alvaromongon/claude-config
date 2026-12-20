@@ -81,6 +81,7 @@ class Transcript:
         self.calls: dict[str, dict] = {}
         self.timestamps: list[str] = []
         self.human_messages = 0
+        self.human_texts: list[tuple[str, str]] = []  # (day, text) of each message the user typed
         self.limit_hits: set[tuple[str, str]] = set()  # (date, message): one event, however many agents hit it
         self.merged_prs: list[int] = []
         merges: dict[str, int] = {}
@@ -112,6 +113,7 @@ class Transcript:
             elif event.get("type") == "user":
                 if (event.get("origin") or {}).get("kind") == "human":
                     self.human_messages += 1
+                    self.human_texts.append((day, _text(content)))
                 for block in blocks:
                     if block.get("type") == "tool_result" and block.get("tool_use_id") in merges \
                             and not block.get("is_error") and not MERGE_FAILED.search(_text(block.get("content"))):
