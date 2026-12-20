@@ -9,7 +9,8 @@ fixed context every call pays before doing any work.
 Usage: session_metrics.py PROJECT_DIR [PROJECT_DIR...] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
        [--repo OWNER/NAME] [--record docs/efficiency.csv --change LABEL [--issue N] [--note TEXT]]
 
-With --repo, merged PRs come from GitHub (gh); without it, from the merges agents ran in the transcripts.
+With --repo, merged PRs come from GitHub (gh), and so do the PRs that reached the owner (owner_reach.py);
+without it, merged PRs come from the merges agents ran in the transcripts.
 """
 import argparse
 import json
@@ -22,6 +23,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import efficiency
+from owner_reach import owner_reach
 
 # (input $/MTok, output $/MTok, cache-read multiplier of input) at list price — source: Anthropic's
 # pricing page, read 2026-10-27 (Haiku 5.5: prompts up to 100k tokens; longer ones cost 5x).
@@ -170,8 +172,10 @@ def merged_on_github(repo: str, since: str | None, until: str | None, run=subpro
 
 
 def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None = None,
-            until: str | None = None, merged_prs: list[int] | None = None) -> dict:
-    """With merged_prs (from GitHub), those replace the merges seen in the transcripts."""
+            until: str | None = None, merged_prs: list[int] | None = None,
+            owner_reach: dict | None = None) -> dict:
+    """With merged_prs (from GitHub), those replace the merges seen in the transcripts; owner_reach
+    (from owner_reach.owner_reach) is carried into the outcomes as is."""
     by_role: dict[str, Counter] = defaultdict(Counter)
     tokens: Counter = Counter()
     merged, rounds, fixed = set(), Counter(), set()
@@ -229,6 +233,7 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
             "merged_source": "transcripts" if merged_prs is None else "github",
             "review_rounds": dict(sorted(rounds.items())),
             "clean_first_review": sorted(pr for pr, n in rounds.items() if n == 1 and pr not in fixed),
+            **({"owner_reach": owner_reach} if owner_reach else {}),
         },
         "human": {"messages": humans},
         "time": {"active_minutes": round(active.total_seconds() / 60),
@@ -241,6 +246,15 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
 
 def _median(values: list[int]) -> int | None:
     return round(statistics.median(values)) if values else None
+
+
+def _owner_reach_lines(reach: dict | None) -> list[str]:
+    if not reach:
+        return []
+    ratio = f", {reach['per_merged_pr']:.2f} per merged PR" if reach.get("per_merged_pr") is not None else ""
+    return [f"- PRs that reached the owner: {len(reach['reached'])} ({len(reach['escalated'])} escalated to "
+            f"ready-for-human, {len(reach['left_open'])} left open){ratio}; owner merges not measurable from GitHub",
+            ]
 
 
 def render_markdown(m: dict) -> str:
@@ -276,6 +290,7 @@ def render_markdown(m: dict) -> str:
         "",
         "## Human and time (measured)",
         "",
+        *_owner_reach_lines(m["outcomes"].get("owner_reach")),
         f"- Human messages: {m['human']['messages']}"
         + (f" ({m['human']['messages'] / merged:.2f} per merged PR)" if merged else ""),
         f"- Active time: {m['time']['active_minutes']} min"
@@ -310,7 +325,8 @@ def main(argv: list[str]) -> int:
     if args.record and not (args.repo and args.change):
         parser.error("--record needs --repo and --change")
     merged = merged_on_github(args.repo, args.since, args.until) if args.repo else None
-    metrics = measure(args.projects, since=args.since, until=args.until, merged_prs=merged)
+    reach = owner_reach(args.repo, args.since, args.until, merged) if args.repo else None
+    metrics = measure(args.projects, since=args.since, until=args.until, merged_prs=merged, owner_reach=reach)
     print(json.dumps(metrics, indent=2) if args.json else render_markdown(metrics), end="")
     if args.record:
         efficiency.append_row(args.record, efficiency.row_from(metrics, repo=args.repo, change=args.change,

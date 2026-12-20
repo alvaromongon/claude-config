@@ -9,11 +9,11 @@ One row per window; a window measures one configuration change. Data:
 [`efficiency.csv`](efficiency.csv).
 
 <!-- efficiency:history:start -->
-| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent | Note |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 36 | 7.58 | 3.36 | 38% | 1.86 | 30 | 18,480,735 | 5 | 72660 / 54713 |  |
-| [Orchestrator on Sonnet](https://github.com/alvaromongon/claude-config/issues/11) | alvaromongon/finance-agent | 2026-11-02 → 2026-11-21 | 12 | 12.53 | 3.42 | 10% | 2.30 | 27 | 26,970,232 | 0 | 77358 / 59667 | Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR. |
-| [Scoped re-review](https://github.com/alvaromongon/claude-config/issues/13) | alvaromongon/finance-agent | 2026-11-23 → 2026-12-13 | 26 | 7.70 | 2.92 | 58% | 1.17 | 26 | 18,637,467 | 0 | 75188 / 61579 | Easier ticket mix: 58% of PRs clean at first review (baseline 38%, previous window 10%) and 1.17 review rounds (1.86), so fewer fixes and re-reviews to scope. Cost per PR returned to the baseline level, but this window doesn't isolate what the scoped re-review saved per re-review. Escaped defects traced on 2026-12-19: none attributable to the change (#13). |
+| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Owner PRs/merged PR | Clean 1st review | Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline | alvaromongon/finance-agent | 2026-10-16 → 2026-10-26 | 36 | 7.58 | 3.36 | 0.08 | 38% | 1.86 | 30 | 18,480,735 | 5 | 72660 / 54713 |  |
+| [Orchestrator on Sonnet](https://github.com/alvaromongon/claude-config/issues/11) | alvaromongon/finance-agent | 2026-11-02 → 2026-11-21 | 12 | 12.53 | 3.42 | 0.50 | 10% | 2.30 | 27 | 26,970,232 | 0 | 77358 / 59667 | Harder ticket mix: 10% of PRs clean at first review (baseline 38%) and 2.30 review rounds (1.86), so reviews and fixes on Opus and Sonnet carry $74.75 of the $150.38. The change held: the orchestrator ran on Sonnet, $0.71 per merged PR. Its effect on cost can't be isolated here: in the baseline, orchestration and the owner's interactive work shared the main session ($3.20 per PR); here the two together cost $3.09 per PR. |
+| [Scoped re-review](https://github.com/alvaromongon/claude-config/issues/13) | alvaromongon/finance-agent | 2026-11-23 → 2026-12-13 | 26 | 7.70 | 2.92 | 0.15 | 58% | 1.17 | 26 | 18,637,467 | 0 | 75188 / 61579 | Easier ticket mix: 58% of PRs clean at first review (baseline 38%, previous window 10%) and 1.17 review rounds (1.86), so fewer fixes and re-reviews to scope. Cost per PR returned to the baseline level, but this window doesn't isolate what the scoped re-review saved per re-review. Escaped defects traced on 2026-12-19: none attributable to the change (#13). |
 <!-- efficiency:history:end -->
 
 ## Method
@@ -39,6 +39,16 @@ One row per window; a window measures one configuration change. Data:
   Totals are unchanged.
 - **Estimated**: cost, at list prices per model with cache writes at 1.25×/2× of the input price
   and cache reads at that model's rate (0.05× on Opus and Sonnet 5.5, 0.025× on Fable 5.1). A subscription is billed by plan; the prices only make windows comparable.
+- **PRs that reached the owner per merged PR** (read with `gh api`, only with `--repo`): merged PRs in
+  the window that the work queue **escalated** (`ready-for-human` added, on the PR or on the issue it
+  closes, while the PR was open), plus PRs **opened in the window and still open at its end** (left for
+  review); each PR counts once, bot PRs are left out. A PR left open in one window and merged in the
+  next is counted in both (open at the first end, escalated or not in the second). **Owner merges are
+  not measured**: the queue merges with `gh pr merge` through the owner's own login, so `merged_by` is
+  the owner for every PR (78 of 78 PRs merged in the three windows, Dependabot included) and a merge
+  leaves no other trace. The nearest proxy, a queue "Checkpoint" comment right after the merge, is
+  absent from 21 of the 62 non-escalated PRs (early queue runs and the owner's own PRs look alike), so
+  the figure is a lower bound.
 - **Not in the transcripts**: defects that escape review (bugs filed later, reverts) — checked
   with `gh` over the same window before keeping a change.
 - **Keep a change** when cost per merged PR falls and owner messages per PR, review rounds and

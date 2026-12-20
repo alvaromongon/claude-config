@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "TestDoubles"))
 sys.path.insert(0, str(HERE.parent / "scripts"))
 
+import efficiency  # noqa: E402
 import session_metrics as sm  # noqa: E402
 from transcripts import (assistant, human, limit_hit, notification, tool_result, tool_use,  # noqa: E402
                          write_session)
@@ -279,6 +280,23 @@ class ReportTests(TempProject):
         self.assertIn("estimated", report)
 
 
+class OwnerReachReportTests(TempProject):
+    REACH = {"escalated": [7], "left_open": [20], "reached": [7, 20], "per_merged_pr": 2 / 3}
+
+    def test_carries_the_owner_reach_into_the_metrics_and_the_text_report(self):
+        m = self.measure(merged_prs=[7, 8, 9], owner_reach=self.REACH)
+
+        self.assertEqual(m["outcomes"]["owner_reach"], self.REACH)
+        report = sm.render_markdown(m)
+        self.assertIn("PRs that reached the owner: 2 (1 escalated to ready-for-human, 1 left open)", report)
+        self.assertIn("0.67 per merged PR", report)
+        self.assertIn("owner merges not measurable", report)
+
+    def test_says_nothing_about_the_owner_reach_when_github_was_not_read(self):
+        self.assertNotIn("reached the owner", sm.render_markdown(self.measure()))
+        self.assertNotIn("owner_reach", self.measure()["outcomes"])
+
+
 class ArgumentTests(TempProject):
     def test_rejects_a_project_folder_that_does_not_exist(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
@@ -298,13 +316,17 @@ class RecordTests(TempProject):
 
         asked = []
         github = lambda repo, since, until: asked.append((repo, since, until)) or [7, 8]  # noqa: E731
+        reach = lambda repo, since, until, merged: {"reached": [7], "escalated": [7], "left_open": [],  # noqa: E731
+                                                    "per_merged_pr": 0.5}
 
-        with contextlib.redirect_stdout(io.StringIO()), unittest.mock.patch.object(sm, "merged_on_github", github):
+        with contextlib.redirect_stdout(io.StringIO()), unittest.mock.patch.object(sm, "merged_on_github", github), \
+                unittest.mock.patch.object(sm, "owner_reach", reach):
             sm.main([str(self.project), "--since", "2026-10-16", "--until", "2026-10-26", "--record", str(log),
                      "--repo", "o/r", "--change", "Sonnet orchestrator", "--issue", "12"])
 
         self.assertEqual(asked, [("o/r", "2026-10-16", "2026-10-26")])
         self.assertIn("Sonnet orchestrator,12,o/r,2026-10-16,2026-10-26,2,", log.read_text())
+        self.assertEqual(efficiency.read_rows(log)[0]["owner_prs_per_merged_pr"], "0.50")
 
 
 if __name__ == "__main__":

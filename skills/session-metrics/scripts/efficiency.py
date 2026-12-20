@@ -18,7 +18,7 @@ CSV = Path("docs/efficiency.csv")
 PAGES = {Path("README.md"): "snapshot", Path("docs/efficiency.md"): "history"}
 ISSUES_URL = "https://github.com/alvaromongon/claude-config/issues"
 FIELDS = ["change", "issue", "repo", "since", "until", "merged_prs", "cost_per_pr_usd_est", "human_msgs_per_pr",
-          "first_review_clean_pct", "review_rounds_mean", "active_min_per_pr", "tokens_per_pr",
+          "owner_prs_per_merged_pr", "first_review_clean_pct", "review_rounds_mean", "active_min_per_pr", "tokens_per_pr",
           "usage_limit_hits", "main_context", "subagent_context", "note"]
 
 
@@ -28,12 +28,14 @@ def row_from(metrics: dict, repo: str, change: str, since: str | None, until: st
     if not merged:
         raise ValueError("no merged PRs in the window: nothing to compare per PR")
     rounds = list(metrics["outcomes"]["review_rounds"].values())
+    reach = metrics["outcomes"].get("owner_reach")
     reviewed = len(rounds)
     return {
         "change": change, "issue": issue or "", "repo": repo, "since": since or "", "until": until or "",
         "merged_prs": str(merged),
         "cost_per_pr_usd_est": f"{metrics['cost']['total'] / merged:.2f}",
         "human_msgs_per_pr": f"{metrics['human']['messages'] / merged:.2f}",
+        "owner_prs_per_merged_pr": f"{len(reach['reached']) / merged:.2f}" if reach else "",
         "first_review_clean_pct":
             f"{100 * len(metrics['outcomes']['clean_first_review']) / reviewed:.0f}" if reviewed else "",
         "review_rounds_mean": f"{statistics.mean(rounds):.2f}" if rounds else "",
@@ -90,6 +92,8 @@ def render_snapshot(rows: list[dict]) -> str:
     metric_rows = [
         ("Cost per merged PR (estimated, list prices)", f"${latest['cost_per_pr_usd_est']}", "cost_per_pr_usd_est"),
         ("Owner messages per merged PR", latest["human_msgs_per_pr"], "human_msgs_per_pr"),
+        ("PRs that reached the owner per merged PR", latest.get("owner_prs_per_merged_pr") or "n/a",
+         "owner_prs_per_merged_pr"),
         ("PRs clean at first review", f"{latest['first_review_clean_pct']}%", "first_review_clean_pct"),
         ("Active agent minutes per merged PR", latest["active_min_per_pr"], "active_min_per_pr"),
     ]
@@ -100,7 +104,7 @@ def render_snapshot(rows: list[dict]) -> str:
         *([f"**Note**: {latest['note']}", ""] if latest.get("note") else []),
         "| Metric | Latest | vs baseline |",
         "|---|---|---|",
-        *(f"| {name} | {value} | {_delta(latest[field], baseline[field])} |" for name, value, field in metric_rows),
+        *(f"| {name} | {value} | {_delta(latest.get(field, ""), baseline.get(field, ""))} |" for name, value, field in metric_rows),
         "",
         *_chart(rows, "Cost per merged PR (USD, estimated)", "cost_per_pr_usd_est"),
         "",
@@ -110,12 +114,13 @@ def render_snapshot(rows: list[dict]) -> str:
 
 
 def render_history(rows: list[dict]) -> str:
-    lines = ["| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Clean 1st review | "
+    lines = ["| Change | Repo | Window | Merged PRs | $/PR (est.) | Owner msgs/PR | Owner PRs/merged PR | Clean 1st review | "
              "Review rounds | Active min/PR | Tokens/PR | Limit hits | Fixed context main / subagent | Note |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {_change(r)} | {r['repo']} | {r['since']} → {r['until']} | {r['merged_prs']} | "
-                     f"{r['cost_per_pr_usd_est']} | {r['human_msgs_per_pr']} | {r['first_review_clean_pct']}% | "
+                     f"{r['cost_per_pr_usd_est']} | {r['human_msgs_per_pr']} | {r.get('owner_prs_per_merged_pr') or 'n/a'} | "
+                     f"{r['first_review_clean_pct']}% | "
                      f"{r['review_rounds_mean']} | {r['active_min_per_pr']} | {int(r['tokens_per_pr']):,} | "
                      f"{r['usage_limit_hits']} | {r['main_context']} / {r['subagent_context']} | "
                      f"{r.get('note') or ''} |")
