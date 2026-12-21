@@ -115,6 +115,11 @@ The first row that matches wins:
 | R6 | is anything else: debt, tidying, a chore, a low-impact likely defect | Phase *prove*: one line in the spec's *Polish* issue. Phase *polish*: new ticket in the same milestone | Agent |
 
 - When unsure between R1 and another row, R1. When unsure whether an impact is high, R3.
+- Accepting a high-impact risk stays the owner's call: the agent never routes one to *Known
+  risks*; the owner may close its R3 ticket as not planned. Decided on the replay (below), where
+  the owner had closed 6 such tickets.
+- A low-impact defect that is likely goes to *Polish* in the prove phase even on a flow about to be
+  tested: in the replay none of those would have stopped a test, and the ones that did were R3.
 - R4 is applied only inside a fix round that runs anyway for blocking findings; it never starts a
   fix round on its own. Without one, the finding goes on to R5 or R6.
 - The *Known risks* and *Polish* issues are one each per spec, created on first use, outside the
@@ -191,9 +196,9 @@ after the first milestone closed under this rule in a second repository.
   the next milestone starts). Assumption: fewer tickets per milestone shorten it.
 - Findings tickets per planned ticket in that milestone: target ≤ 0.7, baseline 1.4 (measured
   above), read with the same `gh issue list` count — reported **with the total of findings across
-  tickets, *Known risks* and *Polish***, so routing work away can't pass for less work. Assumption:
-  about half of today's findings are low-impact corner cases or debt; it holds only if the replay
-  of the existing findings (see *More information*) shows it.
+  tickets, *Known risks* and *Polish***, so routing work away can't pass for less work. Estimate from
+  the replay (see *More information*): 29 of the 69 existing findings the rule applies to would be
+  tickets, 0.56 per planned ticket.
 - Accepted risks the owner reverses at close-out: counted; revisit above one in five. Escaped
   high-impact defects traced back to an accepted risk (a bug report or fix whose cause is a line of
   *Known risks*, within two milestones): target 0.
@@ -225,6 +230,16 @@ after the first milestone closed under this rule in a second repository.
     not addressed by the fix round to the checkpoint, R4 candidates included; requiring every repo
     to write its own high-impact list before the rule applies, because the default list covers the
     categories a wrong call costs most in, and setup asks for the repo's own.
-  - Left to the owner: replaying the rule on `finance-agent`'s existing findings before accepting
-    this ADR, and whether low-impact likely defects on a flow about to be tested should be tickets
-    even in the prove phase.
+  - Left to the owner, and decided after the replay below: high-impact risks stay tickets the
+    owner may close; low-impact likely defects stay in *Polish* in the prove phase.
+- Replay on `finance-agent` (2026-12-21): the rule applied by hand to the 74 existing findings
+  tickets, rated from each issue's text without reading the code, as the checkpoint would; so the
+  figures are estimated, and ratings by reviewers who saw the code may differ. 5 fall outside the
+  rule (a spec, a contract change, an owner action, an owner request, the owner's own post-POC
+  cleanup list). Of the other 69: 29 tickets (high impact: 13 money figures, 9 data or secrets,
+  7 main flow), 6 trivial, 10 accepted risks, 24 *Polish*; 0.56 tickets per planned one against
+  1.4. Against what happened: the rule agrees in 38 of 69. In 25 the findings were done although
+  the rule wouldn't make them tickets (tidying, docs, corner cases the owner accepted in bulk by
+  raising the growth cap): the work this rule saves. In 6 the owner closed a high-impact, unlikely
+  finding that the rule would keep as a ticket (2 money, 4 data): the rule is stricter than the
+  owner there, by choice. The owner reviewed the ratings and accepted them.
