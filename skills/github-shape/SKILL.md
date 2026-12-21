@@ -49,7 +49,8 @@ line — refine requires one either way. Shaping a one-PR change is overhead.
    - **Pivots**: if an answer changes the goal, re-state your read and confidence, and keep the
      previous direction as an option in the draft.
    - **Appetite** may be proposed in the draft when the other answers make it predictable; the
-     owner confirms it there. Size it in agent execution time, and list the human steps
+     owner confirms it there. So may the **phase**: `prove` for a goal not yet tested, `polish`
+     for a spec that hardens what an earlier one proved (often fed by its *Polish* issue). Size it in agent execution time, and list the human steps
      (reviews, merges, secrets, manual checks) separately.
 3. **Fill the gaps**: when the owner lacks data or ideas, research them (repo, docs, primary
    sources) and propose. Label every figure **measured** (source) or **estimated** (assumption);
@@ -91,7 +92,12 @@ When the spec's milestone is closed:
 1. **Done check**: none of its issues is open (a milestone is done only then —
    `../github-workflow-setup/references/findings.md` › *Invariant*). If one is, stop and report it.
 2. **What was learned**: read the work queue's checkpoint comments on its PRs and the spec's
-   *Decisions*, instead of reviewing the code again.
+   *Decisions*, instead of reviewing the code again. Show the spec's *Known risks* and *Polish*
+   issues to the owner (`../github-workflow-setup/references/findings.md` › *Applying it*): the
+   owner keeps or reverses each known risk (a random sample of 10 when there are more; a reversed
+   one becomes a ticket), and you comment the outcome on the issue; the polish list becomes a
+   polish spec or is closed as not worth doing. They have no milestone, so they don't block the
+   milestone; ask in the same page as the metric.
 3. **Measure**: the success metric the way the spec says (run the check, read the metric); comment
    the result against the target — met, not met, or not measurable yet and when it will be. A
    missed target is a finding, not a failure to hide: say what would explain it and whether it

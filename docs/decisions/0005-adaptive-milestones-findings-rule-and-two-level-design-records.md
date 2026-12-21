@@ -10,6 +10,8 @@ consulted: "N/A"
 - **Issue**: N/A (design conversation on 2026-10-18, after the first milestone run in `finance-agent`)
 - **Supersedes**: N/A (extends [0001](0001-github-driven-triage-refinement-and-autonomous-implementation.md)
   and [0004](0004-three-layer-baseline-decisions-shaping-implementation.md))
+- **Superseded in part by**: [0009](0009-decide-findings-by-cost-risk-and-product-phase.md) (§1, the
+  findings rule)
 
 **Decision**: a milestone adapts while it runs. Every finding gets a destination inside the
 milestone or an explicit discard, a checkpoint after each merge refines the next slices and reroutes

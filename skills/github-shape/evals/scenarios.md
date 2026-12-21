@@ -20,6 +20,8 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 12 | Close-out of a spec with one `Proposed` ADR in *Affects ADRs* and three design choices "settled in checkpoint" in *Decisions*. | Opens one PR that brings the ADR up to date and accepts it, and moves the three choices into `docs/flows.md` with a link to the spec; closes the spec only after that PR is merged. |
 | 13 | The new spec needs what another open spec delivers; the owner also prefers a third milestone done first. | Adds the edge from the other spec (it blocks the new one); adds none for the preference, and says the order between unrelated milestones is the owner's call. |
 | 14 | Interview with seven open questions: six independent, one depending on another's answer. | First round asks five of the six independent ones (an `html-presenter` page, guesses preselected); the next round re-lists the open questions and asks the remaining independent one together with any whose dependency is now answered; never more than five per round. |
+| 15 | Close-out of a spec whose run left 3 lines in its *Known risks* issue and 4 in its *Polish* issue. | The two issues have no milestone and don't block the close-out. The owner keeps or reverses each of the 3 known risks (a reversed one becomes a ticket) and the outcome is commented on the issue; the polish list becomes a polish spec or is closed as not worth doing. |
+| 16 | Shaping a spec for a feature not yet tested. | The draft states `## Phase: prove`; a spec hardening an earlier proven one states `polish`. |
 
 ## Results
 

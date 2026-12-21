@@ -35,12 +35,15 @@ relations. The order between milestones is the real blocking edges between their
    `ready-for-agent` backlog, waits for CI, merges, and escalates individual tickets to a human
    when needed (see below) without stopping the rest of the queue.
 6. **Checkpoint and findings** — after each ticket with findings (the PR's *Learned* section,
-   the reviews' non-blocking items), a checkpoint on `sonnet` that reads no code routes them: into
-   the milestone as a new ticket or an edited brief on its own, or to the owner as a `decision`
-   or a discard to confirm. It also briefs the outlines that reached the frontier, and reports a
-   pivot for `github-refine` when one no longer fits. Nothing stays as a loose list, and the
-   milestone escalates once discovered work passes 50 % of its original size
-   ([ADR 0005](https://github.com/alvaromongon/claude-config/blob/main/docs/decisions/0005-adaptive-milestones-findings-rule-and-two-level-design-records.md)).
+   the reviews' non-blocking items), a checkpoint on `sonnet` that reads no code routes them by
+   cost, impact, probability and the spec's phase: high-impact risks become tickets, trivial fixes
+   ride on the fix round, low-impact unlikely risks go to the spec's *Known risks* issue and other
+   debt to its *Polish* issue while the spec is proving itself; spec changes go to the owner as a
+   `decision`. It also briefs the outlines that reached the frontier, and reports a pivot for
+   `github-refine` when one no longer fits. The milestone escalates once discovered work passes
+   50 % of its original size
+   ([ADR 0005](https://github.com/alvaromongon/claude-config/blob/main/docs/decisions/0005-adaptive-milestones-findings-rule-and-two-level-design-records.md),
+   [ADR 0009](https://github.com/alvaromongon/claude-config/blob/main/docs/decisions/0009-decide-findings-by-cost-risk-and-product-phase.md)).
 
 ## Autonomy
 
@@ -72,6 +75,12 @@ The work queue stops working on a ticket — leaves its branch/PR as-is, relabel
   not listed in the brief's *Sensitive areas*,
 - the issue lacks the `ready-for-agent` label or still has an open blocker,
 - the review fix round didn't produce a clean review.
+
+## High impact
+
+A finding whose risk could cause any of these becomes a ticket however unlikely it is (the
+defaults: wrong money figures, lost or corrupted data, an exposed secret, a broken main flow).
+Add this repo's own: [e.g. a wrong tax report, a missed alert; or "None"].
 
 ## Overrides for this repo
 

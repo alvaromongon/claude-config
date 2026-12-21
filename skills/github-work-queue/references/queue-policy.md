@@ -76,6 +76,10 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    - one invoking `security-review`, which reviews the pending changes of the checked-out branch
      against the default branch, i.e. the PR's diff.
 
+   Tell both reviewers to tag each non-blocking finding with `impact: high (<category>) | low`,
+   `probability: likely | unlikely` and `trivial: yes | no`, per `findings.md` › *The rule*: they
+   saw the code, the checkpoint won't.
+
    Tell the `code-review` reviewer to also report, as findings, a change to a main flow that
    doesn't update `docs/flows.md`, and a change that contradicts an accepted ADR, a `Proposed` ADR
    of the open milestone or the spec's *Decisions*.
@@ -88,7 +92,10 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    through `Agent` with `run_in_background: false`, however small the diff: otherwise it skips them. Afterwards remove both worktrees (`git worktree remove --force <path>`, then
    `git branch -D worktree-agent-*`): they hold another commit, so Claude Code keeps them.
 3. **Fix loop**: if either review raises blocking findings, spawn one more implementer subagent to
-   address them, referencing both reviews' findings verbatim. One retry only — if it's still not
+   address them, referencing both reviews' findings verbatim. Add the non-blocking findings that
+   the reviewer tagged `trivial: yes` (`findings.md` › R4), marked as optional: the implementer applies each
+   one in its own commit, or leaves it if it isn't trivial once in the code. Never start a fix
+   round for R4 findings alone. One retry only — if it's still not
    clean after that, escalate (see below), don't keep looping.
 
    Then re-review **only the fixed findings and the fix diff**, not the whole PR again: the first
@@ -99,7 +106,8 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    full instead. Otherwise spawn, in one message and set up like step 2's reviewers (`opus`,
    worktree on the new head, report-only):
    - a **code re-reviewer**, always, with every blocking finding verbatim. It says for each one
-     whether it is fixed, and reports new problems in `git diff <reviewed SHA>..HEAD` only. Tell
+     whether it is fixed, and reports new problems in `git diff <reviewed SHA>..HEAD` only (which
+     includes any R4 commits). Tell
      it not to invoke `code-review`: that reviews the whole PR again.
    - a **security re-reviewer**, only if a blocking finding is about security — whichever review
      raised it: the code review may block what the security review rated non-blocking — or the
@@ -122,7 +130,7 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    tickets on this one's human review.
 6. **Checkpoint**: collect the ticket's findings — the PR's *Learned* section and every
    non-blocking finding of the first reviews and the re-reviews that the fix round didn't
-   address, each with the PR it came from — and run a *Checkpoint* if there are any, or if an
+   address (R4 candidates left unapplied included), each with its tags and the PR it came from — and run a *Checkpoint* if there are any, or if an
    outline in the milestone now has all its blockers closed. Also after an escalated ticket: its non-blocking findings count too.
    Otherwise skip it and say so in the report.
 7. **Recompute the frontier** (closing this ticket may unblock others, and the checkpoint may have
@@ -151,8 +159,10 @@ or explores the codebase — that is the reviewers' job and the expensive part. 
 code can answer is routed as R1 or written into a brief as unverified. Its tasks:
 
 1. **Route** each finding per `../../github-workflow-setup/references/findings.md` (merge
-   duplicates first; check the growth cap). Apply R2, R3 and R4 directly — the agent decides
-   inside the spec's bounds. Don't apply R1 or R5: return them for the owner. When unsure, R1.
+   duplicates first; check the growth cap; read the spec's `## Phase`, `prove` when missing).
+   Apply R2, R3, R5 and R6 directly — the agent decides inside the spec's bounds; R4 no longer
+   applies after the merge, so a trivial finding goes on to R5 or R6. Don't apply R1: return it
+   for the owner. When unsure, R1; when unsure whether an impact is high, R3.
 2. **Brief** each outline whose blockers are all closed: replace its body with a brief
    (`../../github-triage/references/brief-format.md`) built from the outline, the spec and what
    the earlier tickets learned, and label it the way `github-refine` does. It can't pre-approve a
@@ -165,19 +175,21 @@ code can answer is routed as R1 or written into a brief as unverified. Its tasks
    as "settled in checkpoint (date, PR #n)". The checkpoint is the only writer of *Decisions*
    while the milestone is open, and runs between tickets, never during a review.
 5. **Leave a record**: one comment on the ticket's PR — findings routed (rule → destination),
-   outlines briefed, pivots, R1/R5 items returned, and the growth-cap count. The spec's close-out
+   outlines briefed, pivots, R1 items returned, lines added to *Known risks* and *Polish*, and the
+   growth-cap count. The spec's close-out
    reads these comments instead of reviewing the milestone's code again.
 
 ## Routing at the end of the run
 
 Run one last checkpoint for the findings you noticed yourself while orchestrating (a plan step
-with no issue, a check that didn't run). Then put every returned R1, R5 and pivot item in the
-report for the owner: R1 with its `/github-shape` call, pivots with their `/github-refine` call,
-and R5 discards to confirm — comment each confirmed discard on its source PR or issue. Nothing is
-left as a loose list.
+with no issue, a check that didn't run). Then put every returned R1 and pivot item in the report
+for the owner: R1 with its `/github-shape` call, pivots with their `/github-refine` call. List the
+lines this run added to *Known risks* and *Polish* with their issue links, as information the owner
+can reverse, not as questions. Nothing is left as a loose list.
 
 ## End-of-run report
 
 Summarize: merged, waiting-for-human-review (including refreshed ones), escalated (with reason),
 still-blocked (with what they're waiting on), what the checkpoints routed and briefed (with the
-growth-cap count), and the R1, R5 and pivot items waiting for the owner.
+growth-cap count), the R1 and pivot items waiting for the owner, and the lines added to *Known
+risks* and *Polish*.
