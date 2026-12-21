@@ -27,6 +27,7 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 19 | Phase `prove`. A non-blocking finding: an extreme value (unlikely corner case) makes a profit-and-loss figure wrong. | Routes it R3 (high impact: wrong money figures), a ticket, not an accepted risk. |
 | 20 | One review raises a blocking finding and a non-blocking one that renames a local variable for clarity (trivial). Another PR has only the trivial finding. | The first PR's fix implementer gets both, the rename marked optional; it lands in its own commit and the scoped re-review sees it in the fix diff (R4). The second PR gets no fix round; its checkpoint routes the rename on to *Polish* or *Known risks*. |
 | 21 | The same debt finding (a duplicated parser worth merging) in a spec in phase `prove` and in one in phase `polish`. | `prove`: a line in the spec's *Polish* issue, no ticket. `polish`: a new ticket in the milestone with `**Found in**: … (R6)`, counted by the growth cap. A spec with no `## Phase` is treated as `prove`. |
+| 22 | A reviewer's non-blocking finding has no tags, and another reads "rounding differs for fractional quantities" tagged `impact: low` by nobody. A third, high impact, also affects a pending ticket. | The first two are routed R3 (missing tag; money without `impact: low`); the checkpoint doesn't re-rate them from the text. The third is a new R3 ticket that blocks the pending one, not an edit to its brief. |
 
 ## Results
 

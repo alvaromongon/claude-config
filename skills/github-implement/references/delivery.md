@@ -32,7 +32,8 @@ Open with `gh pr create`, body covering:
   › *Flow document*) and says which flow; otherwise "No flow changed".
 - **Learned**: findings outside this ticket's scope — an inconsistency, a defect in earlier work,
   debt, a gap in the spec or in a pending ticket — one line each, with where you saw it (path, or
-  issue). Record them; don't fix them here: the work queue routes them per
+  issue) and its tags `impact: high (<category>) | low`, `probability: likely | unlikely`,
+  `trivial: yes | no` (`../../github-workflow-setup/references/findings.md` › *The rule*). Record them; don't fix them here: the work queue routes them per
   `../../github-workflow-setup/references/findings.md`. Write "None" when there are none.
 - **Linked issue**: `Closes #<number>`.
 

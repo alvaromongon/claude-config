@@ -19,8 +19,9 @@ consulted: "N/A"
 cost of applying it against the impact and probability of the risk it leaves, and by the product's
 phase. High-impact risks always become tickets; trivial, clearly better changes are applied in the
 PR's fix round; low-impact, unlikely risks are accepted and listed; other debt waits for the
-polish phase. Owners no longer confirm discards. Target: findings tickets per planned ticket from
-1.4 to ≤ 0.7 at the next closed milestone of `finance-agent`.
+polish phase. Whoever saw the code rates each finding; the router only applies the table. Owners
+no longer confirm discards one by one; they keep or reverse the accepted risks at close-out. Target:
+time from a spec's first ticket to its milestone closing falls, with no high-impact risk accepted.
 
 ## Context and problem statement
 
@@ -66,25 +67,38 @@ rule requires):
 - C. **Cost, risk and phase**: the rule below.
 - D. **Auto-apply trivial discards only**: cosmetic discards applied without asking (the first
   framing of this change).
+- E. **Batched owner triage**: the checkpoint proposes a route for every finding and the owner
+  confirms them all with one answer per run.
+- F. **Raise the bar at the source**: reviewers report fewer non-blocking findings.
 
 ## Decision outcome
 
 Chosen option: "C", because it is the only one that removes low-impact corner cases from the
 milestone (B keeps them as defect tickets: 33 of the 74 were defects) while keeping high-impact
 risks as tickets, and it writes down the trade-off the owner already makes by hand. D saves almost
-nothing (see *Context*).
+nothing (see *Context*). E keeps the owner deciding each finding, which is the load this change
+removes, and doesn't stop growth: the owner already accepted it four times. F hides findings
+instead of recording them, against 0005's rule that nothing is lost; the tags give the same
+filtering with a written trace.
 
 ### The rule
 
 Each finding is judged on three axes:
 
 - **Cost to apply**: *trivial* when it adds no abstraction, dependency or public contract, and it
-  either has a test or changes no behaviour. Anything else is not trivial.
+  either changes no behaviour or changes it, with a test, only in code that can't produce a
+  high-impact effect. Anything else is not trivial.
 - **Impact if the risk happens**: *high* when it can produce wrong money figures, lose or corrupt
   data, expose a secret or credential, or break the product's main flow; each repository may add
   to this list in its workflow document. Otherwise *low*.
 - **Probability**: *likely* on the normal path or with ordinary input; *unlikely* for a corner case
   (rare input, rare state, a combination the product doesn't produce today).
+
+Whoever saw the code rates the three axes as tags on the finding: the reviewer for a review
+finding, the implementer for one it learned. The router (the post-merge checkpoint, which reads no
+code) applies the table to the tags and never re-rates from the text. A finding with a missing tag,
+or one that mentions money, data, secrets or the main flow without being tagged low impact, is
+routed as high impact.
 
 And the spec declares its **phase**: *prove* (reach the goal and put it to test; the default when
 the spec doesn't say) or *polish* (harden what was proven).
@@ -94,7 +108,7 @@ The first row that matches wins:
 | # | The finding… | Destination | Decided by |
 |---|---|---|---|
 | R1 | changes the spec's what or why (metric, *not doing*, a public contract) or an architecture ADR | A decision issue blocking the spec, or a new spec | Owner |
-| R2 | affects an open ticket not yet implemented, or one that will be redone | Edit that ticket's brief and comment why | Agent |
+| R2 | affects an open ticket not yet implemented, or one that will be redone, and isn't high impact | Edit that ticket's brief and comment why | Agent |
 | R3 | leaves a **high-impact** risk, whatever its probability | New ticket in the same milestone | Agent |
 | R4 | is **trivial** and clearly better, and its PR still has a fix round | Applied in that fix round, re-reviewed with it | Agent |
 | R5 | leaves a **low-impact, unlikely** risk, or isn't worth its cost | **Accepted risk**: one line in the milestone's *Known risks* issue, with impact, probability and reason | Agent; the owner can reverse it |
@@ -104,9 +118,11 @@ The first row that matches wins:
 - R4 is applied only inside a fix round that runs anyway for blocking findings; it never starts a
   fix round on its own. Without one, the finding goes on to R5 or R6.
 - The *Known risks* and *Polish* issues are one each per spec, created on first use, outside the
-  milestone so they don't keep it open. The spec's close-out lists both for the owner: a known risk
-  can be turned into a ticket, and the polish list is the input of the next spec.
-- The growth cap now counts the tickets added under R3 and R6.
+  milestone so they don't keep it open. At the spec's close-out the owner keeps or reverses each
+  known risk (a random sample of 10 when there are more) and the outcome is recorded; the polish
+  list becomes a polish spec or is closed as not worth doing.
+- The growth cap now counts only R6 tickets. R3 tickets are never capped: a high-impact risk is
+  not the owner's to trade for scope.
 - **Invariant**: every finding ends in R1–R4, in the *Known risks* list or in the *Polish* list.
   Nothing is dropped without a written reason.
 - Rows R3, R4 and R6 renumber 0005's rule: its R3 and R4 tickets are R3 or R6 here, by impact.
@@ -133,10 +149,11 @@ two lists), with their scenarios.
 **Scope**: the GitHub workflow skills and every repository that uses them; first `finance-agent`,
 whose open specs default to the prove phase.
 
-**Confidence**: medium. The over-growth is measured on one repository; the effect is estimated.
-Revisit if an escaped defect of high impact traces back to an accepted risk (the impact list or its
-application is wrong), if the owner reverses more than one accepted risk in five, or if the
-findings ratio doesn't fall below 1.0.
+**Confidence**: medium. The over-growth is measured on one repository, one owner and its own
+milestone history; the effect is estimated. Revisit if an escaped defect of high impact traces back
+to an accepted risk (the impact list, the tags or their application is wrong), if the owner reverses
+more than one accepted risk in five at close-out, if time to close a milestone doesn't fall, or
+after the first milestone closed under this rule in a second repository.
 
 ### Consequences
 
@@ -146,10 +163,14 @@ findings ratio doesn't fall below 1.0.
 - Good: trivial improvements land in the PR that found them instead of becoming tickets.
 - Bad: corner-case defects ship knowingly. Mitigated: high-impact ones never do, and every accepted
   risk is listed with its reason.
-- Bad: "trivial" and "high impact" are judgments made on `sonnet` without reading the code (the
-  checkpoint) or by the orchestrator in the fix round. Mitigated: both definitions are checkable
-  facts (an abstraction added, a test present, money or data touched), and doubt goes to the safer
-  row (R1, R3).
+- Bad: "trivial" and "high impact" are judgments. Mitigated: the reviewer or implementer who saw the
+  code makes them, as tags; the router only applies the table, and a missing tag or an untagged
+  mention of money, data or secrets goes to the safer row (R3).
+- Bad: R4 fixes enlarge the fix round and its scoped re-review. Accepted: they ride only on a round
+  that runs anyway, and the efficiency log shows the re-review cost per window.
+- Bad: zero escaped high-impact defects over one milestone is weak evidence in a tool with few
+  users: a misrouted risk may never surface as a traced defect. That is why the close-out review of
+  the accepted risks, not the defect count alone, is the safeguard.
 - Bad: debt waits outside its milestone and may never be done, the risk 0005 rejected the cooldown
   option for. Accepted while the product is proving itself; the polish phase brings it back.
 
@@ -162,17 +183,24 @@ findings ratio doesn't fall below 1.0.
 - The spec shaping scenarios cover: a new spec states its phase; the close-out lists the *Known
   risks* and *Polish* issues for the owner.
 
-**Success measure**:
+**Success measure** (outcome first; the ratio only shows where findings went):
 
-- Findings tickets per planned ticket at the next closed milestone of `finance-agent`: target
-  ≤ 0.7 (estimated: debt and low-impact corner cases leave the milestone; the share isn't known until
-  the 74 existing findings are re-rated), baseline 1.4 (measured above), read with the same
-  `gh issue list` count.
-- Owner messages per merged PR over the first ≥ 10 merged PRs after the change: target ≤ 3.0
-  (estimated: no discard confirmations or growth acceptances), baseline 3.19 (measured, latest
-  window), read with the session-metrics owner-message classifier.
-- Escaped high-impact defects that trace back to an accepted risk: target 0; accepted risks the
-  owner reverses: counted, revisit above one in five.
+- Time from a spec's first ticket to its milestone closing, in calendar days and agent active
+  minutes, at the next closed milestone of `finance-agent`: target lower than the median of its
+  three closed milestones (baseline `TBD`: read their first-ticket and close dates with `gh` before
+  the next milestone starts). Assumption: fewer tickets per milestone shorten it.
+- Findings tickets per planned ticket in that milestone: target ≤ 0.7, baseline 1.4 (measured
+  above), read with the same `gh issue list` count — reported **with the total of findings across
+  tickets, *Known risks* and *Polish***, so routing work away can't pass for less work. Assumption:
+  about half of today's findings are low-impact corner cases or debt; it holds only if the replay
+  of the existing findings (see *More information*) shows it.
+- Accepted risks the owner reverses at close-out: counted; revisit above one in five. Escaped
+  high-impact defects traced back to an accepted risk (a bug report or fix whose cause is a line of
+  *Known risks*, within two milestones): target 0.
+- Owner discard confirmations and growth-cap overrides per milestone: target 0, baseline ≥ 4
+  overrides (measured above). Owner messages per merged PR are reported, not targeted: removing the
+  confirmations moves them by about 0.16 (estimated from their 5 % share), within the variation
+  between windows.
 
 ## More information
 
@@ -180,5 +208,23 @@ findings ratio doesn't fall below 1.0.
   adds complexity, weigh it; accept a risk whose probability and cost are both low; take a costly
   risk into account even when unlikely; polish belongs to a later phase, after the product has been
   tested.
-- Doubt review: not run. The decision changes skill prose and is cheap to reverse; run it before
-  accepting if the first milestone under this rule raises doubts.
+- Doubt review (2026-12-21, one round, a fresh-context `opus` subagent given only the decision and
+  its drivers): 12 findings, verdict "keep with fixes".
+  - Addressed: the router can't judge impact without the code (now tags from whoever saw it, a
+    missing tag means high impact); a high-impact finding could vanish into a pending brief (R2 now
+    excludes high impact); the ratio target rewarded re-routing (now the outcome is time to close,
+    with total findings across all lists); the owner-message target was within noise (now
+    reported only); the growth cap capped high-impact tickets (now R6 only); nothing turned the
+    polish list into work (now an explicit choice at close-out); the reversal safeguard couldn't
+    fire unread (now the owner keeps or reverses each accepted risk at close-out); R4 behaviour
+    changes in money code (now excluded from trivial); missing options (E, F added); unstated
+    assumptions (now stated).
+  - Accepted: R4 enlarges the fix round (under *Consequences*); one repository behind the data
+    (revisit after a second).
+  - Rejected: a separate findings log per PR, because the work queue already passes every finding
+    not addressed by the fix round to the checkpoint, R4 candidates included; requiring every repo
+    to write its own high-impact list before the rule applies, because the default list covers the
+    categories a wrong call costs most in, and setup asks for the repo's own.
+  - Left to the owner: replaying the rule on `finance-agent`'s existing findings before accepting
+    this ADR, and whether low-impact likely defects on a flow about to be tested should be tickets
+    even in the prove phase.

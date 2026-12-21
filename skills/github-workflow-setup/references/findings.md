@@ -16,19 +16,26 @@ Judge each finding on three axes, and read the spec's **phase** (`## Phase` in t
 to reach the goal and put it to test, the default when missing; `polish` to harden what was proven):
 
 - **Cost to apply**: *trivial* when it adds no abstraction, dependency or public contract, and it
-  either has a test or changes no behaviour. Anything else is not trivial.
+  either changes no behaviour or changes it, with a test, only in code that can't produce a
+  high-impact effect (below). Anything else is not trivial.
 - **Impact if the risk happens**: *high* when it can produce wrong money figures, lose or corrupt
   data, expose a secret or credential, or break the product's main flow, plus whatever the repo's
   `docs/agents/workflow.md` adds under *High impact*. Otherwise *low*.
 - **Probability**: *likely* on the normal path or with ordinary input; *unlikely* for a corner case
   (rare input, rare state, a combination the product doesn't produce today).
 
+**Who rates them**: whoever saw the code — the reviewer for a review finding, the implementer for a
+*Learned* line — tags each finding `impact: high (<category>) | low`, `probability: likely |
+unlikely`, `trivial: yes | no`. The router applies the table to the tags and never re-rates from
+the text. A finding with a missing tag, or one that mentions money, data, secrets or the main flow
+without `impact: low`, is R3.
+
 The first rule that matches wins:
 
 | # | The finding… | Destination | Decided by |
 |---|---|---|---|
 | R1 | changes the spec's what or why (metric, *not doing*, a public contract) or an architecture ADR | A `decision` issue blocking the spec, or a new spec — both through `github-shape` | Owner |
-| R2 | affects an open ticket not yet implemented, or one that will be redone | Edit that ticket's brief (new acceptance criterion) and comment why | Agent |
+| R2 | affects an open ticket not yet implemented, or one that will be redone, and isn't high impact | Edit that ticket's brief (new acceptance criterion) and comment why | Agent |
 | R3 | leaves a **high-impact** risk, whatever its probability | New ticket in the same milestone | Agent |
 | R4 | is **trivial** and clearly better, and its PR still has a fix round | Applied in that fix round | Agent |
 | R5 | leaves a **low-impact, unlikely** risk, or isn't worth its cost | Accepted risk: a line in the spec's *Known risks* issue | Agent; the owner can reverse it |
@@ -62,8 +69,10 @@ not a design change made unseen. When unsure whether an impact is high, pick R3.
   (`../../github-work-queue/references/queue-policy.md` › *Checkpoint*). The end-of-run report
   lists what went to *Known risks* and *Polish*, so the owner can reverse any of it. Outside the
   queue, whoever finds it proposes the routing and applies it after the owner approves.
-- **Close-out**: `github-shape` lists both issues for the owner when it closes the spec: a known
-  risk can become a ticket; the polish list is the input of the next spec.
+- **Close-out**: `github-shape` shows both issues to the owner when it closes the spec. The owner
+  keeps or reverses each known risk (or a random sample of 10 when there are more), and the
+  outcome is commented on the issue, so the reversal rate can be counted. The polish list ends in an
+  explicit choice: a polish spec, or closed as not worth doing.
 - **Retro input**: a finding that shows a gap in the process (something the quality baseline, a
   review or refinement should have caught) is also tagged `retro` in the routing table.
 - **Never** edit closed issues, reopen merged PRs or rewrite the milestone; the milestone only
@@ -71,8 +80,9 @@ not a design change made unseen. When unsure whether an impact is high, pick R3.
 
 ## Growth cap
 
-Count the open and closed issues in the milestone that carry a `**Found in**` line. When routing
-one more R3 or R6 ticket would take that count above **50 %** of the milestone's other issues (the ones
+Count the open and closed issues in the milestone whose `**Found in**` line says R6 (R3 tickets
+are never capped: a high-impact risk is not the owner's to trade for scope). When routing one more
+R6 ticket would take that count above **50 %** of the milestone's other issues (the ones
 `github-refine` created), route it as R1 instead: the owner decides whether to accept the growth
 and update the spec's appetite, move the rest into a new spec, or cut. The threshold is an
 estimate under review (ADR 0005).

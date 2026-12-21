@@ -76,6 +76,10 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    - one invoking `security-review`, which reviews the pending changes of the checked-out branch
      against the default branch, i.e. the PR's diff.
 
+   Tell both reviewers to tag each non-blocking finding with `impact: high (<category>) | low`,
+   `probability: likely | unlikely` and `trivial: yes | no`, per `findings.md` › *The rule*: they
+   saw the code, the checkpoint won't.
+
    Tell the `code-review` reviewer to also report, as findings, a change to a main flow that
    doesn't update `docs/flows.md`, and a change that contradicts an accepted ADR, a `Proposed` ADR
    of the open milestone or the spec's *Decisions*.
@@ -89,8 +93,7 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    `git branch -D worktree-agent-*`): they hold another commit, so Claude Code keeps them.
 3. **Fix loop**: if either review raises blocking findings, spawn one more implementer subagent to
    address them, referencing both reviews' findings verbatim. Add the non-blocking findings that
-   are trivial and clearly better (`findings.md` › R4: no new abstraction, dependency or public
-   contract, and a test or no behaviour change), marked as optional: the implementer applies each
+   the reviewer tagged `trivial: yes` (`findings.md` › R4), marked as optional: the implementer applies each
    one in its own commit, or leaves it if it isn't trivial once in the code. Never start a fix
    round for R4 findings alone. One retry only — if it's still not
    clean after that, escalate (see below), don't keep looping.
@@ -127,7 +130,7 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    tickets on this one's human review.
 6. **Checkpoint**: collect the ticket's findings — the PR's *Learned* section and every
    non-blocking finding of the first reviews and the re-reviews that the fix round didn't
-   address, each with the PR it came from — and run a *Checkpoint* if there are any, or if an
+   address (R4 candidates left unapplied included), each with its tags and the PR it came from — and run a *Checkpoint* if there are any, or if an
    outline in the milestone now has all its blockers closed. Also after an escalated ticket: its non-blocking findings count too.
    Otherwise skip it and say so in the report.
 7. **Recompute the frontier** (closing this ticket may unblock others, and the checkpoint may have
