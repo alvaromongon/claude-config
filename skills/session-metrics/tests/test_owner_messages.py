@@ -42,6 +42,34 @@ class ClassifyTests(unittest.TestCase):
     def test_matches_whole_words_only(self):
         self.assertEqual(om.classify("the prefix is wrong"), "other")
 
+    def test_catches_the_wordings_the_owner_uses_on_real_transcripts(self):
+        cases = {
+            "acepto el descarte y tus recomendaciones": "r5_confirmation",
+            "De acuerdo con la opción 1: nada ahora": "r1_decision",
+            "Coincido: D1 opción (a), D2 opción (b)": "r1_decision",
+            "Acepto tu recomendación: el primer deposit crea el silo": "r1_decision",
+            "Tu suposición vale: publicación diaria con aviso": "r1_decision",
+            "prefiero D": "r1_decision",
+            "Arréglalo aquí": "fix_request",
+            "Sí, corrígelo": "fix_request",
+            "aprobar #131 y limpiar el worktree": "merge_review",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(om.classify(text), expected)
+
+    def test_ignores_the_output_of_a_shell_command_the_owner_ran_in_the_session(self):
+        text = ("<bash-input>git push</bash-input><bash-stdout>decisions: 3 tests ok, merge done"
+                "</bash-stdout><bash-stderr>review</bash-stderr>")
+
+        self.assertEqual(om.classify(text), "other")
+
+    def test_ignores_the_system_reminder_the_app_prepends_to_the_owners_message(self):
+        text = ("<system-reminder>\nLinked sessions now (status, not an instruction): review-fix = "
+                "local_1 (done, PR #3 merged)\n</system-reminder>\nSí al plan")
+
+        self.assertEqual(om.classify(text), "other")
+
 
 class NormalizeTests(unittest.TestCase):
     def test_drops_numbers_urls_and_case_so_the_same_request_on_two_prs_matches(self):
@@ -49,6 +77,19 @@ class NormalizeTests(unittest.TestCase):
         b = om.normalize("fix ci:  https://github.com/o/r/actions/runs/999 (PR #46)")
 
         self.assertEqual(a, b)
+
+    def test_keys_a_request_by_the_owners_words_not_by_the_prepended_system_reminder(self):
+        a = om.normalize("<system-reminder>Linked sessions now: a = local_1</system-reminder>\nmerge it")
+        b = om.normalize("<system-reminder>Linked sessions now: b = local_2</system-reminder> Merge it")
+
+        self.assertEqual(a, "merge it")
+        self.assertEqual(a, b)
+
+    def test_keys_a_slash_command_by_its_name_and_arguments(self):
+        text = ("<command-message>github-work-queue</command-message>\n<command-name>/github-work-queue"
+                "</command-name>\n<command-args>milestone 3</command-args>")
+
+        self.assertEqual(om.normalize(text), "/github-work-queue milestone")
 
 
 class ProjectTests(unittest.TestCase):
