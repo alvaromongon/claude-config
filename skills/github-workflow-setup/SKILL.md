@@ -32,7 +32,7 @@ alternative trackers.
    `gh label create <name> --color <hex> --description "<description>"`. Never delete or repurpose
    a label that has open issues on it without checking with the user first.
 3. **Workflow doc**: copy `templates/workflow.md` to `docs/agents/workflow.md` in the target repo,
-   filling in the escalation triggers, `Unattended merge` and overrides for that repo (ask the
+   filling in the escalation triggers, `Unattended merge`, *High impact* and overrides for that repo (ask the
    user for anything repo-specific: sensitive areas, retry count, etc.). Link it from the repo's
    `CLAUDE.md`.
 4. **Autonomy**: ask the user whether agents may push and merge in this repo, then write the
@@ -63,7 +63,7 @@ never overwritten: keep what the repo already has and add only what's missing, s
 - `references/dependencies.md` — how blocking edges are written and checked (shared by the
   `github-*` skills).
 - `references/autonomy.md` — the push/merge policy and the permissions that enforce it.
-- `references/findings.md` — where a finding learned during a milestone goes (rules R1–R5, growth
+- `references/findings.md` — where a finding learned during a milestone goes (rules R1–R6, growth
   cap; shared by `github-implement` and `github-work-queue`).
 - `templates/workflow.md` — the per-repo doc this skill writes to `docs/agents/workflow.md`.
 - `templates/ISSUE_TEMPLATE/`, `templates/workflows/needs-info-reply.yml` — issue intake.

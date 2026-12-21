@@ -47,10 +47,12 @@ the fix diff → wait for CI → merge or hand off → recompute the frontier �
 `sonnet` checkpoint after each ticket that has findings or unblocks an outline: it routes
 findings per `../github-workflow-setup/references/findings.md` and briefs the next slices just
 in time, without reading code. Escalate a single ticket without stalling the rest of the queue.
-Report a summary at the end, with the R1, R5 and pivot items the owner has to decide.
+Report a summary at the end, with the R1 and pivot items the owner has to decide and what went
+to the spec's *Known risks* and *Polish* issues, so the owner can reverse it.
 
 ## Reference
 
 - `references/queue-policy.md` — frontier computation, the per-ticket loop, escalation, findings
   routing and the end-of-run report.
-- `../github-workflow-setup/references/findings.md` — the findings rule and growth cap.
+- `../github-workflow-setup/references/findings.md` — the findings rule (cost, impact,
+  probability, phase) and growth cap.

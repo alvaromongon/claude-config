@@ -36,6 +36,13 @@ Title: the outcome, not the solution ("Users see their balance without a page re
 of agent execution" — plus the human steps it needs (reviews, merges, secrets, manual checks).
 Past the appetite, cut scope or re-shape; don't extend silently>
 
+## Phase
+
+<prove | polish> — `prove`: reach the goal and put it to test, with known risks in corner cases;
+`polish`: harden what was proven. It decides where findings go
+(`../../github-workflow-setup/references/findings.md`): in `prove`, debt waits in the spec's
+*Polish* issue; in `polish`, it becomes tickets.
+
 ## Options
 
 - **<option A> (chosen)**: <one line> — trade-off, risk

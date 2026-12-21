@@ -41,11 +41,13 @@ flowchart LR
 - **Just-in-time refinement and findings**: `github-refine` briefs only the frontier; the other
   slices are outlines. After each ticket with findings (its PR's *Learned* section, the reviews'
   non-blocking items), a `sonnet` checkpoint that reads no code routes them by the
-  [findings rule](../skills/github-workflow-setup/references/findings.md) — a new ticket or an edited
-  brief in the same milestone on its own, a `decision` or a discard for the owner — and briefs the
+  [findings rule](../skills/github-workflow-setup/references/findings.md) by cost, impact, probability
+  and the spec's phase — a ticket for a high-impact risk, a trivial fix in the fix round, a line in
+  the spec's *Known risks* or *Polish* issue, an edited brief, or a `decision` for the owner — and briefs the
   outlines that reached the frontier; an outline that no longer fits is a pivot for
   `github-refine`. The milestone escalates once discovered work passes 50 % of its original size.
-  Design: [ADR 0005](decisions/0005-adaptive-milestones-findings-rule-and-two-level-design-records.md) (proposed).
+  Design: [ADR 0005](decisions/0005-adaptive-milestones-findings-rule-and-two-level-design-records.md) and
+  [ADR 0009](decisions/0009-decide-findings-by-cost-risk-and-product-phase.md) (both proposed).
 - **Design records**: ADRs record architecture only and, when they come out of an open milestone,
   stay `Proposed` until the spec's close-out, which accepts them with the milestone's data and
   moves the design detail from the spec's *Decisions* into the repo's `docs/flows.md`
@@ -59,7 +61,7 @@ flowchart LR
   | `github-triage` | issues, PR diffs (never checks out or runs external PRs) | labels, comments, closes `wontfix` — after approval |
   | `github-refine` | milestones | milestone, issues, dependencies — after approval |
   | `github-implement` | issue, dependencies | branch push, PR (only if the push policy allows) |
-  | `github-work-queue` | issues, PR checks | merges, relabels escalated issues; checkpoint: new tickets, briefs, labels, spec *Decisions*, PR comments; R5 discards after approval |
+  | `github-work-queue` | issues, PR checks | merges, relabels escalated issues; checkpoint: new tickets, briefs, labels, spec *Decisions*, PR comments; *Known risks* and *Polish* issues |
 
 - **Notifications**: GitHub's own. The triage comment on a `needs-info` issue notifies the
   reporter; their reply notifies you and the `needs-info-reply` workflow sends it back to
