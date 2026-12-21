@@ -21,11 +21,13 @@ from pathlib import Path
 import session_metrics
 
 RULES = [  # (category, patterns); first category with a match wins
-    ("r5_confirmation", [r"\bR5\b", r"(?=.*\bconfirm\w*)(?=.*\b(?:descart\w*|discard\w*))"]),
-    ("r1_decision", [r"\bR1\b", r"\bdecid\w*|\bdecis\w*|\bdecision\w*", r"\bopci[oó]n\s+[a-z]\b|\boption\s+[a-z]\b"]),
+    ("r5_confirmation", [r"\bR5\b", r"(?=.*\b(?:confirm\w*|acept\w*|accept\w*))(?=.*\b(?:descart\w*|discard\w*))"]),
+    ("r1_decision", [r"\bR1\b", r"\bdecid\w*|\bdecis\w*|\bdecision\w*",
+                     r"\b(?:opci[oó]n|option)\s+\(?[a-z0-9]\b",
+                     r"\bacept\w*|\baccept\w*|\bsuposici[oó]n\b|\bprefiero\b"]),
     ("pivot", [r"\bpivot\w*|\bre-?refin\w*|\breplante\w*|\bcambio de plan\b"]),
-    ("fix_request", [r"\bfix\b|\barregl\w*|\bcorrig\w*|\bfalla\w*|\bfailing\b|\bfailed\b|\bbroken\b|\brojo\b"]),
-    ("merge_review", [r"\bmerg\w*|\bfusion\w*|\brevis\w*|\breview\w*|\baprueb\w*|\bapprov\w*|\blgtm\b"]),
+    ("fix_request", [r"\bfix\b|\barr[eé]gl\w*|\bcorr[ií]g\w*|\bfalla\w*|\bfailing\b|\bfailed\b|\bbroken\b|\brojo\b"]),
+    ("merge_review", [r"\bmerg\w*|\bfusion\w*|\brevis\w*|\breview\w*|\baprueb\w*|\baprob\w*|\bapprov\w*|\blgtm\b"]),
 ]
 CATEGORIES = [name for name, _ in RULES] + ["other"]
 _COMPILED = [(name, [re.compile(p, re.I | re.S) for p in patterns]) for name, patterns in RULES]
@@ -34,13 +36,28 @@ MIN_WORDS = 2     # a one-word message ("ok", "sí") is a reply, not a request w
 MIN_REPEATS, MIN_SESSIONS = 3, 2
 
 
+_REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
+_SHELL_OUTPUT = re.compile(r"<bash-(stdout|stderr)>.*?</bash-\1>", re.S)
+_COMMAND_MESSAGE = re.compile(r"<command-message>.*?</command-message>", re.S)
+_TAG = re.compile(r"</?command-(?:name|args)>")
+
+
+def owner_words(text: str) -> str:
+    """What the owner typed: without the system reminders the app prepends (linked sessions, PR titles)
+    or the output of a shell command the owner ran, and with a slash command reduced to its name and
+    arguments."""
+    text = _COMMAND_MESSAGE.sub(" ", _SHELL_OUTPUT.sub(" ", _REMINDER.sub(" ", text)))
+    return " ".join(_TAG.sub(" ", text).split())
+
+
 def classify(text: str) -> str:
+    text = owner_words(text)
     return next((name for name, patterns in _COMPILED if any(p.search(text) for p in patterns)), "other")
 
 
 def normalize(text: str) -> str:
     """The request without what changes between PRs: case, URLs, numbers, '#', extra spaces."""
-    text = re.sub(r"https?://\S+", " ", text.lower())
+    text = re.sub(r"https?://\S+", " ", owner_words(text).lower())
     text = re.sub(r"[#\d]+", " ", text)
     return " ".join(text.split()[:KEY_WORDS])
 
