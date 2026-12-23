@@ -53,6 +53,8 @@ to the spec's *Known risks* and *Polish* issues, so the owner can reverse it.
 
 ## Reference
 
+- `../github-workflow-setup/references/cloud.md` — read it first in a cloud session, where most
+  `gh issue` and `gh pr` commands fail: their REST equivalents.
 - `references/queue-policy.md` — frontier computation, the per-ticket loop, escalation, findings
   routing and the end-of-run report.
 - `../github-workflow-setup/references/findings.md` — the findings rule (cost, impact,

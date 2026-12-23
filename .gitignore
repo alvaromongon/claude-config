@@ -7,3 +7,4 @@
 /skills/synced/
 !/docs/
 !/.github/
+__pycache__/

@@ -75,6 +75,8 @@ milestone:
 
 ## Reference
 
+- `../github-workflow-setup/references/cloud.md` — read it first in a cloud session, where most
+  `gh issue` and `gh pr` commands fail: their REST equivalents.
 - `references/tracer-bullets.md` — the vertical-slice principle, pitfalls, prefactoring and the
   outline format.
 - `../github-triage/references/brief-format.md` — the brief format each briefed ticket gets.

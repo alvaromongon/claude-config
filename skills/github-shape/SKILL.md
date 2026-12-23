@@ -112,6 +112,8 @@ When the spec's milestone is closed:
 
 ## Reference
 
+- `../github-workflow-setup/references/cloud.md` — read it first in a cloud session, where most
+  `gh issue` and `gh pr` commands fail: their REST equivalents.
 - `references/spec-format.md` — the spec and decision issue formats.
 - `../github-workflow-setup/references/labels.md` — the `spec` and `decision` labels.
 - `../github-workflow-setup/references/dependencies.md` — how blocking edges are written.

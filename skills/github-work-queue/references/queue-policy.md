@@ -10,6 +10,9 @@ Read the repo's `Work mode` there. `standard` or no value: follow this policy as
 `prototype`: read `../../github-workflow-setup/references/modes.md` first; what it changes replaces the
 matching steps below, and the rest of this policy applies as is. Say the mode in the report.
 
+In a cloud session, read `../../github-workflow-setup/references/cloud.md` before anything else, and
+tell every subagent you spawn to do the same.
+
 ## Building the queue
 
 List open issues labeled `ready-for-agent` (optionally scoped to one milestone if the user asked

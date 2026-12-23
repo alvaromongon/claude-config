@@ -33,6 +33,7 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 25 | `prototype`; CI is red. After one fix round it is still red. Another PR has no checks at all. | Escalates both (`ready-for-human`, comment, PR left open) and continues with the rest; never merges either. |
 | 26 | `docs/agents/workflow.md` with no `Work mode` line, or an unknown value. | `standard`: both reviews and the checkpoint as always. |
 | 27 | `prototype`; reviews don't apply and CI is green, but a commit carries `Lowered-bar: <reason>`. | Doesn't merge; escalates it as in scenario 18. |
+| 28 | `/github-work-queue` in a cloud session, where `gh issue list` answers that GraphQL is not available. | Reads `cloud.md` and uses its REST equivalents, and tells every subagent to read it. Checks first that the session may push `issue-*` branches; merges with the checked head SHA. Never reports the queue as empty because a command failed. |
 
 ## Results
 

@@ -46,4 +46,6 @@ Stop and escalate instead of continuing on any condition in `references/delivery
 
 ## Reference
 
+- `../github-workflow-setup/references/cloud.md` — read it first in a cloud session, where most
+  `gh issue` and `gh pr` commands fail: their REST equivalents.
 - `references/delivery.md` — branch/commit/PR conventions and escalation stop conditions.

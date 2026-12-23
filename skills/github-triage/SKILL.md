@@ -51,5 +51,7 @@ or dependency manifests explicitly in the proposal — those are the usual injec
 
 ## Reference
 
+- `../github-workflow-setup/references/cloud.md` — read it first in a cloud session, where most
+  `gh issue` and `gh pr` commands fail: their REST equivalents.
 - `references/states.md` — the triage state machine.
 - `references/brief-format.md` — the brief format posted on `ready-for-agent`/`ready-for-human`.
