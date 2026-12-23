@@ -41,6 +41,10 @@ alternative trackers.
    on, also add `.claude/worktrees/` to `.gitignore` (the work queue's review worktrees) and end
    the setup by telling the user to trust the folder once (`claude` there, accept the dialog) —
    until then Claude Code ignores the repo's `allow` rules.
+   Then the **work mode** (`references/modes.md`): `standard` unless the owner asks for
+   `prototype` or the repo looks like one; in that case check its conditions one by one, say which
+   hold, and write `prototype` only with the owner's explicit answer and all of them met. In an
+   audit of a `prototype` repo, check them again and propose `standard` when one no longer holds.
 5. **Intake**: copy `templates/ISSUE_TEMPLATE/` to `.github/ISSUE_TEMPLATE/` (issue forms that
    apply `needs-triage`) and `templates/workflows/needs-info-reply.yml` to `.github/workflows/`
    (sends a reporter's reply on a `needs-info` issue back to `needs-triage`).
@@ -63,6 +67,8 @@ never overwritten: keep what the repo already has and add only what's missing, s
 - `references/dependencies.md` — how blocking edges are written and checked (shared by the
   `github-*` skills).
 - `references/autonomy.md` — the push/merge policy and the permissions that enforce it.
+- `references/modes.md` — the work modes (`standard`, `prototype`): when each applies and what it
+  changes.
 - `references/findings.md` — where a finding learned during a milestone goes (rules R1–R6, growth
   cap; shared by `github-implement` and `github-work-queue`).
 - `templates/workflow.md` — the per-repo doc this skill writes to `docs/agents/workflow.md`.

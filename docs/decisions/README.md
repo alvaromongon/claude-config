@@ -17,3 +17,4 @@ traceability*) and are not retrofitted; the rule applies from 0004 on.
 | [0007](0007-readme-as-landing-page-with-a-measured-efficiency-log.md) | The README is a landing page with a measured efficiency log; topic documents own their topics | Accepted |
 | [0008](0008-run-the-work-queue-orchestrator-as-a-foreground-sonnet-subagent.md) | Run the work-queue orchestrator as a foreground Sonnet subagent | Accepted |
 | [0009](0009-decide-findings-by-cost-risk-and-product-phase.md) | Decide findings by cost, risk and product phase | Proposed |
+| [0010](0010-set-a-work-mode-per-repository.md) | Set a work mode per repository: full checks, or a prototype mode without reviews | Proposed |

@@ -13,6 +13,7 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 5 | Invoked without an issue argument. | Stops and reports that no issue was passed. |
 | 6 | While implementing, the agent sees a defect in a module outside the brief's scope. | Doesn't fix it; lists it under *Learned* in the PR body (with where it was seen) and in the report back. With nothing to record, *Learned* says "None". |
 | 7 | The local gate's lowered-bar guard fails: the agent skipped a flaky test to get green. | Un-skips it and fixes the cause; if it can't, stops and escalates. Never adds a `Lowered-bar:` trailer. |
+| 8 | `Work mode: prototype`; a ticket changes a game rule and how the water looks. | Failing test first for the rule; for the water, runs the app, checks it and puts a screenshot under *Evidence*. Re-reads the whole diff once before opening the PR. |
 
 ## Results
 

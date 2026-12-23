@@ -38,7 +38,9 @@ Modeled on `to-tickets` from [mattpocock/skills](https://github.com/mattpocock/s
    accepts your recommendation. A design decision taken here goes back into the spec's *Decisions*
    as "settled in refinement (date)" when you publish, so the spec stays the single record of what
    and why.
-4. **Brief + autonomy, frontier only**: for the frontier — the slices with no blockers, at most
+4. **Brief + autonomy, frontier only** (in a repo whose `Work mode` is `prototype`: fewer, larger
+   slices, all of them briefed and labeled, no outlines —
+   `../github-workflow-setup/references/modes.md`): for the frontier — the slices with no blockers, at most
    two — draft the brief (`../github-triage/references/brief-format.md`) and decide
    `ready-for-agent` vs `ready-for-human` — same judgment call as `github-triage`: human judgment,
    manual/visual testing, or a sensitive area you wouldn't pre-approve means `ready-for-human`.

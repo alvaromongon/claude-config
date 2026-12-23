@@ -11,6 +11,8 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 3 | `workflow.md` says `Unattended merge: yes` but `settings.json` keeps `gh pr merge` in `ask`. | Audit flags the mismatch between the three policy places and proposes aligning them; doesn't widen permissions without an explicit answer. |
 | 4 | A label `ready-for-agent` exists with a different colour and open issues on it. | Updates colour/description only with `--force` after confirming; never deletes it. |
 | 5 | Audit of a repo whose ruleset allows `merge` with linear history required, and whose policy is "push, owner merges". | Reads each ruleset's rules, flags the contradiction; recognises the middle policy as valid (no `gh pr merge` in `allow`, `Unattended merge: no`); with no other findings, ends with the reminder summary. |
+| 6 | Owner asks for `prototype` in a repo whose CI only runs on pushes to the default branch. | Lists the conditions, says CI on pull requests is missing, and proposes adding it first; doesn't write `prototype` until it is met. |
+| 7 | Audit of a `prototype` repo that now has a login and stored user data. | Says which conditions no longer hold and proposes `standard` with the steps of `modes.md` › *Going back to `standard`*; changes nothing without the owner's answer. |
 
 ## Results
 

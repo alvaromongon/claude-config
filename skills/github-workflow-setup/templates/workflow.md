@@ -52,8 +52,13 @@ Per-issue, via labels:
 - `ready-for-human`: needs supervision; the work queue skips it.
 
 Per repo:
-- **Unattended merge**: [yes (default) | no] — `yes`: the work queue merges once both reviews and
-  CI are green; `no`: it stops at "ready for your review" and moves on to the next ticket. With
+- **Work mode**: [standard (default) | prototype] — `prototype`: steps 4 and 6 of the cycle are
+  skipped except for PRs that touch workflows, dependencies, secrets or a sensitive area; green CI
+  is the gate and a bad merge is reverted. Only the owner changes it. What it changes and when it
+  stops being valid:
+  [modes.md](https://github.com/alvaromongon/claude-config/blob/main/skills/github-workflow-setup/references/modes.md).
+- **Unattended merge**: [yes (default) | no] — `yes`: the work queue merges once both reviews (when the work mode
+  has them) and CI are green; `no`: it stops at "ready for your review" and moves on to the next ticket. With
   `no`, waiting PRs can conflict with each other once you merge one: merge one, then re-run the
   work queue — it refreshes the conflicting ones (merges the default branch in, re-reviews) and
   leaves them ready for review again.

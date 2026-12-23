@@ -32,6 +32,11 @@ flowchart LR
 - **Autonomy has three layers**: per issue (`ready-for-agent` vs `ready-for-human`), per repo
   (push policy and `Unattended merge` in `docs/agents/workflow.md`), and GitHub's own ruleset
   (required checks, no force-push), which agent merges never bypass.
+- **Work mode**, per repo: `standard` runs the loop below; `prototype`, for repos where a revert undoes
+  any mistake, merges on green CI without reviews or checkpoint, except PRs that touch workflows,
+  dependencies, secrets or a sensitive area
+  ([what changes](../skills/github-workflow-setup/references/modes.md);
+  [ADR 0010](decisions/0010-set-a-work-mode-per-repository.md), proposed).
 - **Per-ticket loop** of the work queue: implement in a subagent → `code-review` and
   `security-review` in parallel, each in its own worktree on the PR branch → one fix round,
   re-reviewed only on the fixed findings and the fix diff → CI → merge or hand off → checkpoint →

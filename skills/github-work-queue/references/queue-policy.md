@@ -6,6 +6,10 @@ The repo is set up by `github-workflow-setup`: `docs/agents/workflow.md` exists 
 policy lets agents push `issue-*` branches. If not, stop before the first ticket and say what's
 missing — without push rights every ticket would end as a local branch.
 
+Read the repo's `Work mode` there. `standard` or no value: follow this policy as written.
+`prototype`: read `../../github-workflow-setup/references/modes.md` first; what it changes replaces the
+matching steps below, and the rest of this policy applies as is. Say the mode in the report.
+
 ## Building the queue
 
 List open issues labeled `ready-for-agent` (optionally scoped to one milestone if the user asked
@@ -64,7 +68,8 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
 1. **Implement**: spawn a subagent (via the `Agent` tool, `model: "sonnet"`, fresh context) with
    a prompt that invokes `github-implement` with the issue number as argument. Wait for it to
    finish; collect branch/PR.
-2. **Review**: record the PR's head SHA (`gh pr view <n> --json headRefOid -q .headRefOid`) —
+2. **Review** (`prototype`: only for a guarded PR, `modes.md` › *Guarded PRs*; otherwise go to
+   step 4): record the PR's head SHA (`gh pr view <n> --json headRefOid -q .headRefOid`) —
    the fix loop re-reviews from it. Spawn two **separate** subagents in parallel
    (`model: "opus"`, fresh context each, never the implementer's), each with `isolation: "worktree"` and told to run
    `git fetch origin pull/<n>/head && git checkout --detach FETCH_HEAD` in that worktree first —
@@ -119,7 +124,8 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
 
    A blocking finding not fixed, or a new blocking one, means the fix loop didn't produce a clean
    review.
-4. **CI**: wait for the PR's checks (`gh pr checks <n> --watch` or poll) to go green.
+4. **CI**: wait for the PR's checks (`gh pr checks <n> --watch` or poll) to go green. In
+   `prototype`, where CI is the only gate, a PR with no checks at all isn't green: escalate it.
 5. **Merge or hand off**: if any commit of the PR carries a `Lowered-bar:` trailer
    (`git log --format=%B <base>..<head> | grep '^Lowered-bar:'`), don't merge, whatever the
    setting below: escalate the ticket (*Escalation*) quoting the trailer, since only the owner
@@ -128,7 +134,7 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    strategy). With `Unattended merge: no`, stop at "ready for your review" instead — but keep the
    ticket marked done on this skill's side and continue the queue; don't block other frontier
    tickets on this one's human review.
-6. **Checkpoint**: collect the ticket's findings — the PR's *Learned* section and every
+6. **Checkpoint** (`prototype`: none; file the findings per `modes.md` › *Findings*): collect the ticket's findings — the PR's *Learned* section and every
    non-blocking finding of the first reviews and the re-reviews that the fix round didn't
    address (R4 candidates left unapplied included), each with its tags and the PR it came from — and run a *Checkpoint* if there are any, or if an
    outline in the milestone now has all its blockers closed. Also after an escalated ticket: its non-blocking findings count too.
@@ -189,7 +195,8 @@ can reverse, not as questions. Nothing is left as a loose list.
 
 ## End-of-run report
 
-Summarize: merged, waiting-for-human-review (including refreshed ones), escalated (with reason),
+Summarize, naming the work mode: merged, waiting-for-human-review (including refreshed ones), escalated (with reason),
 still-blocked (with what they're waiting on), what the checkpoints routed and briefed (with the
 growth-cap count), the R1 and pivot items waiting for the owner, and the lines added to *Known
-risks* and *Polish*.
+risks* and *Polish*. In `prototype`: which PRs were merged without a review, which were guarded, and
+the findings added to the `Prototype findings` issue, high-impact ones first.
