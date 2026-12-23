@@ -32,7 +32,9 @@ Modeled on `implement` from [mattpocock/skills](https://github.com/mattpocock/sk
 2. **TDD**: for each acceptance criterion, red (failing test) → green (minimal code to pass) →
    refactor, per this repo's testing conventions (`~/.claude/CLAUDE.md`, `quality-baseline`
    skill). Unit/component tests as appropriate; never production code ahead of a
-   failing test for it.
+   failing test for it. In a repo whose `Work mode` (`docs/agents/workflow.md`) is `prototype`,
+   what is judged by eye is checked in the running app instead, and you re-read your whole diff
+   once before opening the PR (`../github-workflow-setup/references/modes.md`).
 3. **Local gate**: run the repo's full local quality gate (the same checks as its pre-push hook —
    format, build, tests, coverage) before considering the ticket done.
 4. **Commit, push, open PR**: per `references/delivery.md` (push only if the repo's push policy

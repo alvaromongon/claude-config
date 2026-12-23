@@ -89,7 +89,9 @@ Then, in any repository:
 3. **Autonomy** — during step 2 you decide whether agents may push and merge in that repo; the
    answer is written to its `CLAUDE.md`, `.claude/settings.json` and `docs/agents/workflow.md`
    ([details](skills/github-workflow-setup/references/autonomy.md)). No policy means "ask before
-   every push".
+   every push". There you also choose the
+   [work mode](skills/github-workflow-setup/references/modes.md): `standard`, or a cheaper
+   `prototype` for repos where a mistake costs nothing.
 
 Re-run either skill at any time to audit the repo. In a repo that already has content both start
 with an audit and change nothing before you agree the plan —

@@ -94,6 +94,10 @@ Verified against Claude Code (see `../evals/scenarios.md`):
 `no` makes it stop at "ready for your review" and move on. The per-issue consent is the
 `ready-for-agent` label itself.
 
+The work mode (`modes.md`) sits next to this switch and is independent of it: `prototype` drops
+the reviews, not the push policy. When a repo is `prototype`, word its `CLAUDE.md` policy as "once CI
+is green, and both reviews when the PR is guarded".
+
 ## Safety net that stays in GitHub
 
 The default-branch ruleset (required checks, linear history, no force-push) still applies to agent
