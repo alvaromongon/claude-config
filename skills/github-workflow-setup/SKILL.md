@@ -63,6 +63,8 @@ never overwritten: keep what the repo already has and add only what's missing, s
 
 ## Reference
 
+- `references/cloud.md` — read it first in a cloud session: loading this configuration there, and the
+  REST equivalents of the `gh` commands that fail.
 - `references/labels.md` — the labels this workflow needs and what creates/consumes them.
 - `references/dependencies.md` — how blocking edges are written and checked (shared by the
   `github-*` skills).

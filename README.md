@@ -79,6 +79,9 @@ git clone https://github.com/alvaromongon/claude-config.git /tmp/claude-config
 cp -R /tmp/claude-config/. ~/.claude/
 ```
 
+In Claude Code cloud sessions, load it with an environment
+[setup script](skills/github-workflow-setup/references/cloud.md#loading-this-configuration) instead.
+
 Then, in any repository:
 
 1. **`/quality-baseline`** — detects what exists, agrees a plan with you, then scaffolds tests,
