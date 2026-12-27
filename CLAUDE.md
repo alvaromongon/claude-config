@@ -40,6 +40,11 @@ Rules that apply in every session, with or without that skill:
   self-contained HTML page (`html-presenter` skill), only in the interactive main session. Short
   answers, code to copy and anything another agent, tool or CI reads stay in chat or Markdown;
   subagents never use it.
+- **References I can follow**: I don't remember what short references stand for (issue and PR
+  numbers, ADR numbers, series or option IDs like S1). The first time one appears in a
+  conversation, say in a few words what it is ("issue #12, the connector keeps no state"), and
+  again when the conversation resumes after a day or more, or when it hasn't come up for a while.
+  After that the short form alone is fine. In tables and lists, put the name next to the ID.
 
 ## Decisions
 
