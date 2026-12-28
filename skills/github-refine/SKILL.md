@@ -44,7 +44,8 @@ Modeled on `to-tickets` from [mattpocock/skills](https://github.com/mattpocock/s
    two — draft the brief (`../github-triage/references/brief-format.md`) and decide
    `ready-for-agent` vs `ready-for-human` — same judgment call as `github-triage`: human judgment,
    manual/visual testing, or a sensitive area you wouldn't pre-approve means `ready-for-human`.
-   Fill the brief's *Sensitive areas* field either way. Every other slice gets an **outline**
+   Fill the brief's *Sensitive areas* field either way, criterion by criterion as the brief format
+   says. Every other slice gets an **outline**
    (`references/tracer-bullets.md` › *Outline issues*) and no `ready-*` label.
 5. **Publish**, only after approval: create the milestone if it doesn't exist yet
    (`gh api repos/{owner}/{repo}/milestones -f title=... -f description=...`, linking the spec

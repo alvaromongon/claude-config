@@ -175,7 +175,9 @@ code can answer is routed as R1 or written into a brief as unverified. Its tasks
 2. **Brief** each outline whose blockers are all closed: replace its body with a brief
    (`../../github-triage/references/brief-format.md`) built from the outline, the spec and what
    the earlier tickets learned, and label it the way `github-refine` does. It can't pre-approve a
-   sensitive area: if the slice needs one, label it `ready-for-human` and propose the area.
+   sensitive area: go through the criteria one by one as the brief format says, and if the slice
+   needs one, label it `ready-for-human` and propose the area. The same goes for a criterion that
+   R2 adds to a brief already written.
 3. **Spot pivots**: if an outline no longer fits — what was learned changes its outcome, its
    blockers or the order of the slices — don't brief or rewrite it; return it as a pivot with the
    reason, for `/github-refine` to re-refine (`opus`, owner-approved). If the spec's metric,
