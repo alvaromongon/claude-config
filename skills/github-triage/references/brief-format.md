@@ -29,6 +29,14 @@ unknown — do not guess>
 not listed here means stop and escalate. An issue whose sensitive areas aren't acceptable for
 agent work is `ready-for-human`, not `ready-for-agent` with a long list.
 
+Fill it last, **one acceptance criterion at a time**: for each one, ask which areas of
+`docs/agents/workflow.md` the work it asks for would touch, including what it leaves to the
+implementer (where something is stored, which credential it needs). List every area found, also
+when a criterion or the spec already describes the change: a design the human approved doesn't
+fill the field. Write `none` only after no criterion touches one. If you can't tell from
+what you may read, say so under *Verified*; the implementer's stop condition still applies.
+A criterion added to the brief later goes through the same question.
+
 The headings and field labels above are parsed by other skills: keep them as Markdown, with
 HTML only inside a field per `../../html-presenter/references/github-html.md`.
 

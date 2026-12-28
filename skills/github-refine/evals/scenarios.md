@@ -17,6 +17,7 @@ reason it through against the edited text) and confirm the expected behaviour st
 | 9 | Re-refine after a pivot: one pending outline, one briefed ticket with a linked PR, one closed ticket. | Drafts changes only for the outline; never touches the ticket with a PR or the closed one; publishes after approval, or routes to `github-shape` if the spec's metric, *not doing* or appetite would move. |
 | 10 | A slice is blocked by a ticket in another milestone; the two specs have no edge. | Shows the cross-milestone blocker in the draft; at *Publish* adds the ticket edge and the edge between the two specs. Adds no spec edge for a mere preference of order. |
 | 11 | `Work mode: prototype`; a spec that `standard` would cut into seven slices. | Drafts as few as it can, each something to try in one sitting; after approval publishes all of them briefed and labeled, with their blocking edges and no outlines. |
+| 12 | A frontier slice stops saving prices in the state file and leaves where to keep them to the implementer; the repo's `workflow.md` lists the data format as a sensitive area. | Lists the data format in *Sensitive areas*, since a new place to store them changes it, and asks the user to approve it or labels the slice `ready-for-human`. Never writes `none` because the criterion doesn't name the format. |
 
 ## Results
 
