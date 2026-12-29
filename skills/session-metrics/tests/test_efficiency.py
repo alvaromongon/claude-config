@@ -63,6 +63,17 @@ class RowTests(unittest.TestCase):
 
         self.assertEqual(r["owner_prs_per_merged_pr"], "")
 
+    def test_records_the_models_of_each_role_group_and_the_claude_code_versions(self):
+        measured = {**METRICS, "cc_versions": "2.1.9",
+                    "models": {"main": "opus-5-5", "orchestrator": "", "writers": "sonnet-5-5",
+                               "reviewers": "opus-5-5"}}
+
+        r = ef.row_from(measured, repo="o/r", change="x", since=None, until=None)
+
+        self.assertEqual([r[f] for f in ("models_main", "models_orchestrator", "models_writers",
+                                         "models_reviewers", "cc_versions")],
+                         ["opus-5-5", "", "sonnet-5-5", "opus-5-5", "2.1.9"])
+
     def test_refuses_a_window_with_no_merged_prs(self):
         empty = {**METRICS, "outcomes": {**METRICS["outcomes"], "merged_prs": []}}
 
@@ -129,6 +140,28 @@ class RenderTests(unittest.TestCase):
 
         self.assertIn("| Baseline | o/r | 2026-10-16 → 2026-10-26 | 31 | 12.17 | 4.00 |", history)
         self.assertIn("| [Sonnet orchestrator](", history)
+
+
+class ModelRenderTests(unittest.TestCase):
+    CHANGED = "opus-5-5 → opus-5-6 (2026-12-28)"
+    steady = row("Baseline", "12.17", "4.00", models_main="opus-5-5", models_orchestrator="",
+                 models_writers="sonnet-5-5", models_reviewers="opus-5-5", cc_versions="2.1.9 → 2.1.10 (2)")
+    changed = row("Next", "10.00", "3.00", models_main="opus-5-5", models_reviewers=CHANGED, cc_versions="2.1.10")
+
+    def test_history_has_a_models_table_with_a_dash_where_there_is_no_data(self):
+        history = ef.render_history([self.steady])
+
+        self.assertIn("| Change | Main | Orchestrator | Writers | Reviewers | Claude Code |", history)
+        self.assertIn("| Baseline | opus-5-5 | — | sonnet-5-5 | opus-5-5 | 2.1.9 → 2.1.10 (2) |", history)
+        self.assertNotIn("⚠ 2.1", history)  # a version range is not a model change
+
+    def test_history_flags_the_cell_of_a_model_that_changed(self):
+        self.assertIn(f"| ⚠ {self.CHANGED} |", ef.render_history([self.steady, self.changed]))
+
+    def test_snapshot_warns_only_when_the_latest_window_had_a_change(self):
+        self.assertIn(f"⚠ Model changed inside this window**: reviewers {self.CHANGED}.",
+                      ef.render_snapshot([self.steady, self.changed]))
+        self.assertNotIn("⚠", ef.render_snapshot([self.changed, self.steady]))
 
 
 class SyncTests(unittest.TestCase):

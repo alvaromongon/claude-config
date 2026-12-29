@@ -24,6 +24,9 @@ zsh, an unquoted variable holding several paths is passed as one; a missing fold
 
 - **Cost is estimated** (list prices in the script, with each model's cache-read rate); everything else is measured
   from the transcripts. Say so when quoting figures.
+- **Models and versions**: the models of each role group and the Claude Code versions inside the
+  window. `⚠ Model changed inside the window` (also printed to stderr) means a group used two
+  models of one family: don't credit the whole difference to the configuration change.
 - **Roles** come from each subagent's `Agent` description (`Work-queue orchestrator…`,
   `Implement…`, `Code review…`, `Fix…`, `Checkpoint…`); a subagent without a description counts
   towards its parent's role. `main` is the session the user typed in: since ADR 0008 the work queue

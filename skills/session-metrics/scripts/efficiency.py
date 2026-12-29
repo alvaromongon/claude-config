@@ -19,7 +19,10 @@ PAGES = {Path("README.md"): "snapshot", Path("docs/efficiency.md"): "history"}
 ISSUES_URL = "https://github.com/alvaromongon/claude-config/issues"
 FIELDS = ["change", "issue", "repo", "since", "until", "merged_prs", "cost_per_pr_usd_est", "human_msgs_per_pr",
           "owner_prs_per_merged_pr", "first_review_clean_pct", "review_rounds_mean", "active_min_per_pr", "tokens_per_pr",
-          "usage_limit_hits", "main_context", "subagent_context", "note"]
+          "usage_limit_hits", "main_context", "subagent_context",
+          "models_main", "models_orchestrator", "models_writers", "models_reviewers", "cc_versions", "note"]
+MODEL_GROUPS = ["main", "orchestrator", "writers", "reviewers"]
+CHANGED = "→"  # in a models cell: one model followed by another of its family
 
 
 def row_from(metrics: dict, repo: str, change: str, since: str | None, until: str | None,
@@ -44,8 +47,15 @@ def row_from(metrics: dict, repo: str, change: str, since: str | None, until: st
         "usage_limit_hits": str(metrics["time"]["usage_limit_hits"]),
         "main_context": str(metrics["context"]["main_first_call_median"] or ""),
         "subagent_context": str(metrics["context"]["subagent_first_call_median"] or ""),
+        **{f"models_{group}": metrics.get("models", {}).get(group, "") for group in MODEL_GROUPS},
+        "cc_versions": metrics.get("cc_versions", ""),
         "note": note or "",
     }
+
+
+def changed_models(models: dict) -> str:
+    """The role groups whose cell shows a model change, as "reviewers opus-5-5 → opus-5-6 (day)"; else ""."""
+    return ", ".join(f"{group} {cell}" for group, cell in models.items() if CHANGED in (cell or ""))
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -97,10 +107,12 @@ def render_snapshot(rows: list[dict]) -> str:
         ("PRs clean at first review", f"{latest['first_review_clean_pct']}%", "first_review_clean_pct"),
         ("Active agent minutes per merged PR", latest["active_min_per_pr"], "active_min_per_pr"),
     ]
+    changed = changed_models({group: latest.get(f"models_{group}") for group in MODEL_GROUPS})
     lines = [
         f"Latest window: **{_change(latest)}** on `{latest['repo']}`, {latest['since']} → {latest['until']}, "
         f"{latest['merged_prs']} merged PRs ({since_baseline}).",
         "",
+        *([f"**⚠ Model changed inside this window**: {changed}.", ""] if changed else []),
         *([f"**Note**: {latest['note']}", ""] if latest.get("note") else []),
         "| Metric | Latest | vs baseline |",
         "|---|---|---|",
@@ -124,7 +136,22 @@ def render_history(rows: list[dict]) -> str:
                      f"{r['review_rounds_mean']} | {r['active_min_per_pr']} | {int(r['tokens_per_pr']):,} | "
                      f"{r['usage_limit_hits']} | {r['main_context']} / {r['subagent_context']} | "
                      f"{r.get('note') or ''} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join([*lines, "", *_models_table(rows)]) + "\n"
+
+
+def _models_cell(cell: str | None) -> str:
+    if not cell:
+        return "—"
+    return f"⚠ {cell}" if CHANGED in cell else cell
+
+
+def _models_table(rows: list[dict]) -> list[str]:
+    return ["Models by role and Claude Code versions in each window (⚠: a model changed inside it):",
+            "",
+            "| Change | Main | Orchestrator | Writers | Reviewers | Claude Code |",
+            "|---|---|---|---|---|---|",
+            *("| " + " | ".join([_change(r), *(_models_cell(r.get(f"models_{g}")) for g in MODEL_GROUPS),
+                                 r.get("cc_versions") or "—"]) + " |" for r in rows)]
 
 
 RENDERERS = {"snapshot": render_snapshot, "history": render_history}

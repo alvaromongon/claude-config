@@ -265,6 +265,86 @@ class WindowTests(TempProject):
         self.assertEqual(outcomes["clean_first_review"], [46])
 
 
+class ModelAndVersionTests(TempProject):
+    def session(self):
+        write_session(self.project, "s1", [
+            assistant("2026-10-20T10:00:00Z", model="claude-sonnet-5-5", version="2.1.9"),
+            assistant("2026-10-20T10:01:00Z", model="claude-opus-5-5", version="2.1.9"),
+            limit_hit("2026-10-20T10:02:00Z"),
+        ], subagents=[
+            ("orch", {"description": "Work-queue orchestrator"}, [
+                assistant("2026-10-20T10:03:00Z", model="claude-sonnet-5-5")]),
+            ("a1", {"description": "Implement issue #1"}, [
+                assistant("2026-10-20T10:04:00Z", model="claude-sonnet-5-5")]),
+            ("a2", {"description": "Fix review findings PR #2"}, [
+                assistant("2026-10-20T10:05:00Z", model="claude-opus-5-5")]),
+            ("a3", {"description": "Code review PR #2"}, [
+                assistant("2026-10-20T10:06:00Z", model="claude-opus-5-5", version="2.1.10")]),
+            ("a4", {"description": "Security review PR #3"}, [
+                assistant("2026-10-22T10:00:00Z", model="claude-opus-5-6", version="2.1.100")]),
+        ])
+
+    def test_lists_the_models_of_each_role_group_in_order_of_first_use(self):
+        self.session()
+
+        models = self.measure()["models"]
+
+        self.assertEqual(models["main"], "sonnet-5-5; opus-5-5")
+        self.assertEqual(models["orchestrator"], "sonnet-5-5")
+        self.assertEqual(models["writers"], "sonnet-5-5; opus-5-5")
+
+    def test_dates_a_model_replaced_by_another_of_its_family_inside_the_window(self):
+        self.session()
+
+        m = self.measure()
+
+        self.assertEqual(m["models"]["reviewers"], "opus-5-5 → opus-5-6 (2026-10-22)")
+
+    def test_two_families_side_by_side_are_not_a_change(self):
+        self.session()
+
+        report = sm.render_markdown(self.measure(until="2026-10-21"))
+
+        self.assertNotIn("⚠", report)
+
+    def test_leaves_a_role_group_with_no_calls_empty(self):
+        write_session(self.project, "s1", [assistant("2026-10-20T10:00:00Z")])
+
+        m = self.measure()
+
+        self.assertEqual(m["models"]["orchestrator"], "")
+        self.assertEqual(m["cc_versions"], "")
+
+    def test_gives_the_range_and_number_of_claude_code_versions_compared_numerically(self):
+        self.session()
+
+        self.assertEqual(self.measure()["cc_versions"], "2.1.9 → 2.1.100 (3)")
+        self.assertEqual(self.measure(until="2026-10-19")["cc_versions"], "")
+
+    def test_gives_a_single_claude_code_version_alone(self):
+        write_session(self.project, "s1", [assistant("2026-10-20T10:00:00Z", version="2.1.9")])
+
+        self.assertEqual(self.measure()["cc_versions"], "2.1.9")
+
+    def test_report_warns_about_a_model_change(self):
+        self.session()
+
+        report = sm.render_markdown(self.measure())
+
+        self.assertIn("⚠ Model changed inside the window: reviewers opus-5-5 → opus-5-6 (2026-10-22)", report)
+        self.assertIn("Claude Code: 2.1.9 → 2.1.100 (3)", report)
+
+    def test_warns_on_stderr_so_that_json_output_does_not_hide_a_change(self):
+        self.session()
+        out, err = io.StringIO(), io.StringIO()
+
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            sm.main([str(self.project), "--json"])
+
+        json.loads(out.getvalue())
+        self.assertIn("Model changed inside the window", err.getvalue())
+
+
 class ReportTests(TempProject):
     def test_markdown_report_states_cost_per_merged_pr_and_labels_it_estimated(self):
         call = tool_use("Bash", command="gh pr merge 7 --squash")
