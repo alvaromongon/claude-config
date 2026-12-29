@@ -22,8 +22,9 @@ def usage(input_tokens=0, cache_write_5m=0, cache_write_1h=0, cache_read=0, outp
     }
 
 
-def assistant(ts, model="claude-opus-5-5", msg_id=None, content=None, **usage_kwargs) -> dict:
-    return {"type": "assistant", "timestamp": ts,
+def assistant(ts, model="claude-opus-5-5", msg_id=None, content=None, version=None, **usage_kwargs) -> dict:
+    return {**({"version": version} if version else {}),
+            "type": "assistant", "timestamp": ts,
             "message": {"id": msg_id or _next_id("msg_"), "model": model, "role": "assistant",
                         "content": content or [], "usage": usage(**usage_kwargs)}}
 

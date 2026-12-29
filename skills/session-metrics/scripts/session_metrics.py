@@ -4,7 +4,8 @@
 Reads ~/.claude/projects/<project>/<session>.jsonl and each session's subagents/, and reports the
 before/after metrics for a configuration change: estimated cost and tokens per merged PR (by role
 and model), review rounds per PR, human messages, active and paused time, usage-limit hits and the
-fixed context every call pays before doing any work.
+fixed context every call pays before doing any work, plus the models each role used and the Claude Code
+versions that ran, so that a model or version change is not read as the effect of a configuration change.
 
 Usage: session_metrics.py PROJECT_DIR [PROJECT_DIR...] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
        [--repo OWNER/NAME] [--record docs/efficiency.csv --change LABEL [--issue N] [--note TEXT]]
@@ -41,6 +42,12 @@ ROLES = [  # first match wins; matched against the Agent call's description
     ("checkpoint", re.compile(r"checkpoint", re.I)),
     ("implement", re.compile(r"implement", re.I)),
 ]
+ROLE_GROUPS = {  # roles whose models are assigned together (ADR 0003); "other" is left out
+    "main": ("main",),
+    "orchestrator": ("orchestrator",),
+    "writers": ("implement", "fix", "checkpoint"),
+    "reviewers": ("code-review", "security-review"),
+}
 PR_IN_DESCRIPTION = re.compile(r"PR\s*#?(\d+)")
 MERGE_COMMAND = re.compile(r"gh pr merge (\d+)")
 MERGE_FAILED = re.compile(r"not mergeable|prohibits the merge|could not merge|merge failed", re.I)
@@ -80,6 +87,8 @@ class Transcript:
     def __init__(self, path: Path, since: str | None = None, until: str | None = None):
         self.calls: dict[str, dict] = {}
         self.timestamps: list[str] = []
+        self.versions: set[str] = set()  # Claude Code versions that wrote the events
+        self.model_uses: dict[str, str] = {}  # model -> timestamp of its first call
         self.human_messages = 0
         self.human_texts: list[tuple[str, str]] = []  # (day, text) of each message the user typed
         self.limit_hits: set[tuple[str, str]] = set()  # (date, message): one event, however many agents hit it
@@ -95,6 +104,8 @@ class Transcript:
                 continue
             if event.get("timestamp"):
                 self.timestamps.append(event["timestamp"])
+            if event.get("version"):
+                self.versions.add(event["version"])
             message = event.get("message") or {}
             content = message.get("content")
             blocks = content if isinstance(content, list) else []
@@ -105,6 +116,8 @@ class Transcript:
                         self.limit_hits.add((event.get("timestamp", "")[:10], text.strip()))
                 else:
                     self.calls[message.get("id")] = message
+                    if message.get("model"):
+                        self._used(message["model"], event.get("timestamp") or "")
                 for block in blocks:
                     if block.get("type") == "tool_use" and block.get("name") == "Bash":
                         found = MERGE_COMMAND.search(block["input"].get("command", ""))
@@ -118,6 +131,9 @@ class Transcript:
                     if block.get("type") == "tool_result" and block.get("tool_use_id") in merges \
                             and not block.get("is_error") and not MERGE_FAILED.search(_text(block.get("content"))):
                         self.merged_prs.append(merges[block["tool_use_id"]])
+
+    def _used(self, model: str, ts: str) -> None:
+        self.model_uses[model] = min(ts, self.model_uses.get(model, ts))
 
     def first_call_context(self) -> int | None:
         for message in self.calls.values():
@@ -173,6 +189,24 @@ def merged_on_github(repo: str, since: str | None, until: str | None, run=subpro
     return sorted(pr["number"] for pr in json.loads(result.stdout) if not (pr.get("author") or {}).get("is_bot"))
 
 
+def describe_models(first_uses: dict[str, str]) -> str:
+    """The models in order of first use, e.g. "sonnet-5-5; opus-5-5"; a model followed by another of its family
+    reads "opus-5-5 → opus-5-6 (day the new one was first used)"."""
+    families: dict[str, list[tuple[str, str]]] = {}
+    for model, first in sorted(first_uses.items(), key=lambda kv: (kv[1], kv[0])):
+        name = model.removeprefix("claude-")
+        families.setdefault(name.split("-")[0], []).append((name, first[:10]))
+    return "; ".join(uses[0][0] + "".join(f" → {name} ({day})" for name, day in uses[1:])
+                     for uses in families.values())
+
+
+def describe_versions(versions: set[str]) -> str:
+    ordered = sorted(versions, key=lambda v: [int(part) for part in re.findall(r"\d+", v)])
+    if len(ordered) < 2:
+        return "".join(ordered)
+    return f"{ordered[0]} → {ordered[-1]} ({len(ordered)})"
+
+
 def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None = None,
             until: str | None = None, merged_prs: list[int] | None = None,
             owner_reach: dict | None = None) -> dict:
@@ -182,6 +216,8 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
     tokens: Counter = Counter()
     merged, rounds, fixed = set(), Counter(), set()
     main_contexts, sub_contexts = [], []
+    first_uses: dict[str, dict[str, str]] = defaultdict(dict)  # role -> model -> first timestamp
+    versions: set[str] = set()
     calls = humans = sessions = 0
     limit_hits: set[tuple[str, str]] = set()
     active = paused = timedelta()
@@ -202,6 +238,9 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
                                 "output_tokens"):
                         tokens[key] += usage.get(key, 0)
                 calls += len(transcript.calls)
+                versions |= transcript.versions
+                for model, ts in transcript.model_uses.items():
+                    first_uses[role][model] = min(ts, first_uses[role].get(model, ts))
                 limit_hits |= transcript.limit_hits
                 merged.update(transcript.merged_prs)
                 context = transcript.first_call_context()
@@ -225,10 +264,19 @@ def measure(project_dirs: list[Path], prices: dict = PRICES, since: str | None =
     roles = {role: {family: round(cost, 6) for family, cost in families.items()}
              for role, families in by_role.items()}
     total = sum(sum(families.values()) for families in by_role.values())
+    models = {}
+    for group, members in ROLE_GROUPS.items():
+        uses: dict[str, str] = {}
+        for role in members:
+            for model, ts in first_uses.get(role, {}).items():
+                uses[model] = min(ts, uses.get(model, ts))
+        models[group] = describe_models(uses)
     return {
         "sessions": sessions,
         "calls": calls,
         "tokens": dict(tokens),
+        "models": models,
+        "cc_versions": describe_versions(versions),
         "cost": {"total": round(total, 6), "by_role": roles},
         "outcomes": {
             "merged_prs": sorted(merged if merged_prs is None else merged_prs),
@@ -259,6 +307,11 @@ def _owner_reach_lines(reach: dict | None) -> list[str]:
             ]
 
 
+def model_change_warnings(m: dict) -> list[str]:
+    changed = efficiency.changed_models(m["models"])
+    return [f"⚠ Model changed inside the window: {changed}"] if changed else []
+
+
 def render_markdown(m: dict) -> str:
     merged = len(m["outcomes"]["merged_prs"])
     reviewed = len(m["outcomes"]["review_rounds"])
@@ -283,6 +336,12 @@ def render_markdown(m: dict) -> str:
             share = 100 * cost / m["cost"]["total"] if m["cost"]["total"] else 0
             lines.append(f"| {role} | {family} | {cost:,.2f} | {share:.0f}% |")
     lines += [
+        "",
+        "## Models and Claude Code (measured)",
+        "",
+        *(f"- {group}: {models or '—'}" for group, models in m["models"].items()),
+        f"- Claude Code: {m['cc_versions'] or '—'}",
+        *(["", *model_change_warnings(m)] if model_change_warnings(m) else []),
         "",
         "## Quality (measured)",
         "",
@@ -330,6 +389,8 @@ def main(argv: list[str]) -> int:
     reach = owner_reach(args.repo, args.since, args.until, merged) if args.repo else None
     metrics = measure(args.projects, since=args.since, until=args.until, merged_prs=merged, owner_reach=reach)
     print(json.dumps(metrics, indent=2) if args.json else render_markdown(metrics), end="")
+    for warning in model_change_warnings(metrics):
+        print(warning, file=sys.stderr)
     if args.record:
         efficiency.append_row(args.record, efficiency.row_from(metrics, repo=args.repo, change=args.change,
                                                                since=args.since, until=args.until,
