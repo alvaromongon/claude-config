@@ -6,6 +6,11 @@ The repo is set up by `github-workflow-setup`: `docs/agents/workflow.md` exists 
 policy lets agents push `issue-*` branches. If not, stop before the first ticket and say what's
 missing — without push rights every ticket would end as a local branch.
 
+Claude Code is 2.1.339 or later: the review of step 2 passes flags that older versions don't have.
+Check it with `"$CLAUDE_CODE_EXECPATH" --version`, the binary running this session (`claude` on the
+path can be another one: the desktop app brings its own). If it is older, or no version comes back,
+stop before the first ticket and say so.
+
 Read the repo's `Work mode` there. `standard` or no value: follow this policy as written.
 `prototype`: read `../../github-workflow-setup/references/modes.md` first; what it changes replaces the
 matching steps below, and the rest of this policy applies as is. Say the mode in the report.
@@ -79,8 +84,10 @@ For each issue on the frontier, one at a time (no parallel worktrees in this ver
    so both review exactly the PR's head, without touching each other's or the main session's
    working tree. Not `gh pr checkout <n>`: the implementer usually leaves the issue branch checked
    out in the main checkout, and git refuses to check out one branch in two worktrees:
-   - one invoking `code-review` with the PR number as target (correctness, reuse, simplification
-     — same pattern as Matt Pocock's `code-review` axes);
+   - one invoking `code-review` for correctness, with exactly these arguments:
+     `medium --include-nits --include-pre-existing <PR number>`. Without the flags the skill can
+     leave out nits and bugs that predate the change, which the checkpoint has to route; without
+     a level it reuses the last one the owner typed;
    - one invoking `security-review`, which reviews the pending changes of the checked-out branch
      against the default branch, i.e. the PR's diff.
 
